@@ -120,7 +120,7 @@ export function CosmicBackground() {
         style={{
           y: flareY,
           background:
-            "linear-gradient(90deg, transparent 0%, rgba(210,225,255,0.5) 50%, transparent 100%)",
+            "linear-gradient(90deg, transparent 0%, rgba(210,225,255,0.22) 50%, transparent 100%)",
           filter: "blur(2px)",
           mixBlendMode: "screen",
         }}
@@ -128,15 +128,15 @@ export function CosmicBackground() {
 
       {/* Flare specks along the shaft */}
       <motion.div
-        className="absolute top-[18%] right-[22%] w-[10px] h-[10px] rounded-full bg-white/80"
+        className="absolute top-[18%] right-[22%] w-[8px] h-[8px] rounded-full bg-white/40"
         style={{ filter: "blur(4px)", y: flareY, mixBlendMode: "screen" }}
-        animate={{ opacity: [0.4, 0.9, 0.4] }}
+        animate={{ opacity: [0.2, 0.5, 0.2] }}
         transition={{ duration: 4, repeat: Infinity }}
       />
       <motion.div
-        className="absolute top-[34%] right-[34%] w-[6px] h-[6px] rounded-full bg-violet-300/70"
+        className="absolute top-[34%] right-[34%] w-[5px] h-[5px] rounded-full bg-violet-300/40"
         style={{ filter: "blur(3px)", y: flareY, mixBlendMode: "screen" }}
-        animate={{ opacity: [0.3, 0.8, 0.3] }}
+        animate={{ opacity: [0.15, 0.4, 0.15] }}
         transition={{ duration: 5, repeat: Infinity, delay: 1 }}
       />
 
@@ -159,7 +159,7 @@ export function CosmicBackground() {
           y: poolY,
           opacity: poolOpacity,
           background:
-            "radial-gradient(ellipse at 72% 50%, rgba(160,150,245,0.18) 0%, rgba(90,110,210,0.06) 45%, transparent 75%)",
+            "radial-gradient(ellipse at 72% 50%, rgba(160,150,245,0.09) 0%, rgba(90,110,210,0.03) 45%, transparent 75%)",
           filter: "blur(80px)",
           willChange: "transform, opacity",
         }}
@@ -193,7 +193,7 @@ export function CosmicBackground() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.45) 100%)",
+            "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.25) 100%)",
         }}
       />
     </div>
