@@ -1,0 +1,223 @@
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import {
+  AGE_RANGES, EDU_LEVELS, GOALS, INTERESTS, STREAMS, TRAITS, WORK_PREFS,
+  type Profile, profileCompleteness,
+} from "@/lib/futurepath/data";
+import { Button, Chip, Eyebrow } from "./primitives";
+
+const STEPS = [
+  "Personal Information",
+  "Current Stream",
+  "Interests",
+  "Personality Traits",
+  "Work Preferences",
+  "Goals",
+] as const;
+
+export function Assessment({
+  profile, setProfile, onComplete,
+}: {
+  profile: Profile;
+  setProfile: (p: Profile) => void;
+  onComplete: () => void;
+}) {
+  const [step, setStep] = useState(0);
+  const completeness = profileCompleteness(profile);
+
+  const toggle = (key: "interests" | "traits" | "goals", value: string) => {
+    const arr = profile[key];
+    setProfile({ ...profile, [key]: arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value] });
+  };
+
+  const canProceed = (() => {
+    switch (step) {
+      case 0: return Boolean(profile.name && profile.ageRange && profile.education);
+      case 1: return Boolean(profile.stream);
+      case 2: return profile.interests.length > 0;
+      case 3: return profile.traits.length > 0;
+      case 4: return Boolean(profile.workPref);
+      case 5: return profile.goals.length > 0;
+      default: return false;
+    }
+  })();
+
+  return (
+    <div id="assessment" className="relative py-24 md:py-32 surface border-t hairline">
+      <div className="container-x grid lg:grid-cols-[1fr_360px] gap-12 lg:gap-16">
+        {/* Form */}
+        <div>
+          <Eyebrow>Step {step + 1} of {STEPS.length}</Eyebrow>
+          <h2 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">
+            {STEPS[step]}
+          </h2>
+
+          {/* Progress bar */}
+          <div className="mt-8 h-px w-full bg-white/10 overflow-hidden">
+            <motion.div
+              className="h-full bg-accent"
+              initial={false}
+              animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+              transition={{ duration: 0.5 }}
+            />
+          </div>
+
+          <div className="mt-12 min-h-[300px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.35 }}
+              >
+                {step === 0 && (
+                  <div className="grid md:grid-cols-2 gap-6 max-w-2xl">
+                    <Field label="Your name">
+                      <input
+                        value={profile.name}
+                        onChange={e => setProfile({ ...profile, name: e.target.value })}
+                        placeholder="Alex Morgan"
+                        className="input"
+                      />
+                    </Field>
+                    <Field label="Age range">
+                      <SelectChips options={AGE_RANGES} value={profile.ageRange} onChange={v => setProfile({ ...profile, ageRange: v })} />
+                    </Field>
+                    <div className="md:col-span-2">
+                      <Field label="Education level">
+                        <SelectChips options={EDU_LEVELS} value={profile.education} onChange={v => setProfile({ ...profile, education: v })} />
+                      </Field>
+                    </div>
+                  </div>
+                )}
+                {step === 1 && (
+                  <div className="flex flex-wrap gap-3">
+                    {STREAMS.map(s => (
+                      <Chip key={s} active={profile.stream === s} onClick={() => setProfile({ ...profile, stream: s })}>{s}</Chip>
+                    ))}
+                  </div>
+                )}
+                {step === 2 && (
+                  <ChipGroup options={INTERESTS} values={profile.interests} onToggle={v => toggle("interests", v)} />
+                )}
+                {step === 3 && (
+                  <ChipGroup options={TRAITS} values={profile.traits} onToggle={v => toggle("traits", v)} />
+                )}
+                {step === 4 && (
+                  <div className="flex flex-wrap gap-3">
+                    {WORK_PREFS.map(s => (
+                      <Chip key={s} active={profile.workPref === s} onClick={() => setProfile({ ...profile, workPref: s })}>{s}</Chip>
+                    ))}
+                  </div>
+                )}
+                {step === 5 && (
+                  <ChipGroup options={GOALS} values={profile.goals} onToggle={v => toggle("goals", v)} />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="mt-12 flex items-center gap-3">
+            <Button variant="outline" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
+              ← Back
+            </Button>
+            {step < STEPS.length - 1 ? (
+              <Button onClick={() => setStep(step + 1)} disabled={!canProceed}>Continue →</Button>
+            ) : (
+              <Button onClick={onComplete} disabled={!canProceed}>Reveal my future →</Button>
+            )}
+          </div>
+        </div>
+
+        {/* Live profile */}
+        <LiveProfile profile={profile} completeness={completeness} />
+      </div>
+
+      <style>{`
+        .input {
+          width: 100%;
+          background: var(--color-surface-2);
+          border: 1px solid var(--color-hairline);
+          border-radius: 12px;
+          padding: 14px 16px;
+          color: var(--color-foreground);
+          font-size: 15px;
+          transition: border-color .2s, background .2s;
+        }
+        .input:focus { outline: none; border-color: var(--color-accent); background: var(--color-surface); }
+      `}</style>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function SelectChips({ options, value, onChange }: { options: string[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map(o => (
+        <Chip key={o} active={value === o} onClick={() => onChange(o)}>{o}</Chip>
+      ))}
+    </div>
+  );
+}
+
+function ChipGroup({ options, values, onToggle }: { options: string[]; values: string[]; onToggle: (v: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-3 max-w-3xl">
+      {options.map(o => (
+        <Chip key={o} active={values.includes(o)} onClick={() => onToggle(o)}>{o}</Chip>
+      ))}
+    </div>
+  );
+}
+
+function LiveProfile({ profile, completeness }: { profile: Profile; completeness: number }) {
+  return (
+    <aside className="sticky top-8 self-start surface-2 hairline border rounded-2xl p-6">
+      <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Live profile</div>
+      <div className="mt-4">
+        <div className="flex items-baseline justify-between">
+          <span className="text-sm text-muted-foreground">Completeness</span>
+          <span className="font-display text-2xl">{completeness}%</span>
+        </div>
+        <div className="mt-2 h-1 bg-white/10 rounded-full overflow-hidden">
+          <motion.div className="h-full bg-accent" animate={{ width: `${completeness}%` }} transition={{ duration: 0.4 }} />
+        </div>
+      </div>
+
+      <Stat label="Interests" count={profile.interests.length} sample={profile.interests} />
+      <Stat label="Strengths" count={profile.traits.length} sample={profile.traits} />
+      <Stat label="Goals" count={profile.goals.length} sample={profile.goals} />
+
+      {profile.stream && (
+        <div className="mt-6 text-sm">
+          <span className="text-muted-foreground">Stream · </span>
+          <span className="text-foreground">{profile.stream}</span>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+function Stat({ label, count, sample }: { label: string; count: number; sample: string[] }) {
+  return (
+    <div className="mt-6">
+      <div className="flex items-baseline justify-between">
+        <span className="text-sm text-muted-foreground">{label}</span>
+        <span className="font-display text-lg">{count}</span>
+      </div>
+      {sample.length > 0 && (
+        <div className="mt-2 text-xs text-foreground/60 truncate">{sample.slice(0, 3).join(" · ")}{sample.length > 3 && ` +${sample.length - 3}`}</div>
+      )}
+    </div>
+  );
+}
