@@ -110,7 +110,8 @@ export function CosmicBackground() {
           opacity: shaftOpacity,
           transform: "rotate(28deg) translateX(20%)",
           background:
-            "linear-gradient(180deg, rgba(190,210,255,0.09) 0%, rgba(150,170,255,0.04) 30%, transparent 65%)",
+            "linear-gradient(180deg, rgba(200,220,255,0.18) 0%, rgba(160,180,255,0.08) 30%, transparent 65%)",
+
           filter: "blur(44px)",
           maskImage:
             "linear-gradient(180deg, black 0%, rgba(0,0,0,0.55) 40%, transparent 80%)",
