@@ -42,7 +42,8 @@ export function CosmicBackground() {
           scale: coreScale,
           opacity: coreOpacity,
           background:
-            "radial-gradient(circle at 55% 45%, rgba(170,190,255,0.10) 0%, rgba(130,110,240,0.06) 22%, rgba(80,70,200,0.03) 45%, transparent 72%)",
+            "radial-gradient(circle at 55% 45%, rgba(180,200,255,0.20) 0%, rgba(140,120,250,0.12) 22%, rgba(90,80,220,0.06) 45%, transparent 72%)",
+
           filter: "blur(100px)",
           willChange: "transform, opacity",
         }}
