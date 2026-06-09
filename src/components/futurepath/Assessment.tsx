@@ -43,7 +43,7 @@ export function Assessment({
   })();
 
   return (
-    <div id="assessment" className="relative py-24 md:py-32 surface border-t hairline">
+    <div id="assessment" className="relative py-24 md:py-32">
       <div className="container-x grid lg:grid-cols-[1fr_360px] gap-12 lg:gap-16">
         {/* Form */}
         <div>
