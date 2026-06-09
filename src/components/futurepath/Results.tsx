@@ -43,7 +43,7 @@ export function Results({
   return (
     <div id="results">
       {/* Top match reveal */}
-      <Section className="border-t hairline">
+      <Section>
         <Reveal><Eyebrow>Your top match</Eyebrow></Reveal>
         <div className="mt-10 grid lg:grid-cols-[1fr_auto] gap-12 items-end">
           <Reveal delay={0.1}>
@@ -90,7 +90,7 @@ export function Results({
       </Section>
 
       {/* Readiness + Skill gap */}
-      <Section className="border-t hairline">
+      <Section>
         <div className="grid lg:grid-cols-2 gap-12">
           <Reveal>
             <Eyebrow>Future readiness</Eyebrow>
@@ -115,7 +115,7 @@ export function Results({
       </Section>
 
       {/* Roadmap */}
-      <Section className="border-t hairline">
+      <Section>
         <Reveal><Eyebrow>Your roadmap</Eyebrow></Reveal>
         <Reveal delay={0.1}>
           <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">Six phases. One direction.</h3>
@@ -152,7 +152,7 @@ export function Results({
       <CareerExplorer />
 
       {/* Salary insights */}
-      <Section className="border-t hairline">
+      <Section>
         <Reveal><Eyebrow>Salary insights</Eyebrow></Reveal>
         <Reveal delay={0.1}>
           <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">What earning looks like.</h3>
@@ -176,7 +176,7 @@ export function Results({
       </Section>
 
       {/* Learning */}
-      <Section className="border-t hairline">
+      <Section>
         <Reveal><Eyebrow>Recommended learning</Eyebrow></Reveal>
         <Reveal delay={0.1}>
           <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">What to study, in order.</h3>
@@ -252,7 +252,7 @@ function CareerExplorer() {
     (q === "" || c.name.toLowerCase().includes(q.toLowerCase()))
   );
   return (
-    <Section className="border-t hairline">
+    <Section>
       <Reveal><Eyebrow>Career explorer</Eyebrow></Reveal>
       <Reveal delay={0.1}>
         <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">Browse the universe.</h3>
@@ -335,7 +335,7 @@ function Dashboard({
 }) {
   const done = milestones.filter(Boolean).length;
   return (
-    <Section id="dashboard" className="border-t hairline">
+    <Section id="dashboard">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <Eyebrow>Personal dashboard</Eyebrow>

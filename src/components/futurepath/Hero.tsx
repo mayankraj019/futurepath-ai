@@ -23,17 +23,8 @@ export function Hero({ onStart, onExplore }: { onStart: () => void; onExplore: (
       </div>
 
       <motion.div style={{ y, opacity }} className="container-x w-full">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22,1,0.36,1] }}
-          className="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-muted-foreground"
-        >
-          <Logo size={22} />
-          FuturePath AI · v1.0
-        </motion.div>
-
         <motion.h1
+
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.15, ease: [0.22,1,0.36,1] }}
