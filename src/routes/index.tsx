@@ -1,29 +1,94 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { Hero } from "@/components/futurepath/Hero";
+import { Storytelling } from "@/components/futurepath/Storytelling";
+import { Assessment } from "@/components/futurepath/Assessment";
+import { Results } from "@/components/futurepath/Results";
+import { EMPTY_PROFILE, type Profile } from "@/lib/futurepath/data";
+import { useLocalStorage } from "@/lib/futurepath/storage";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "FuturePath AI — Discover the future that's right for you" },
+      { name: "description", content: "Find career paths, opportunities, and personalized growth plans tailored to your unique strengths, interests, and ambitions." },
+      { property: "og:title", content: "FuturePath AI" },
+      { property: "og:description", content: "Discover the future that's right for you." },
     ],
   }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [profile, setProfile] = useLocalStorage<Profile>("fp:profile", EMPTY_PROFILE);
+  const [milestones, setMilestones] = useLocalStorage<boolean[]>("fp:milestones", [false,false,false,false,false,false]);
+  const [completed, setCompleted] = useLocalStorage<boolean>("fp:completed", false);
+
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (completed) {
+      // give layout a tick
+      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    }
+  }, [completed]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <main>
+      <Nav />
+      <Hero
+        onStart={() => document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })}
+        onExplore={() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }) ?? document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })}
       />
-    </div>
+      <Storytelling />
+      <Assessment profile={profile} setProfile={setProfile} onComplete={() => setCompleted(true)} />
+
+      {completed && (
+        <div ref={resultsRef}>
+          <Results
+            profile={profile}
+            milestones={milestones}
+            setMilestones={setMilestones}
+            onReset={() => {
+              setProfile(EMPTY_PROFILE);
+              setMilestones([false,false,false,false,false,false]);
+              setCompleted(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        </div>
+      )}
+
+      <Footer />
+    </main>
+  );
+}
+
+function Nav() {
+  return (
+    <header className="fixed top-0 inset-x-0 z-50 no-print">
+      <div className="container-x flex items-center justify-between py-5">
+        <a href="#" className="flex items-center gap-2 font-display text-sm tracking-tight">
+          <span className="size-2 rounded-full bg-accent" />
+          FuturePath AI
+        </a>
+        <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
+          <a href="#story" className="hover:text-foreground transition">Why</a>
+          <a href="#assessment" className="hover:text-foreground transition">Assessment</a>
+          <a href="#dashboard" className="hover:text-foreground transition">Dashboard</a>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t hairline py-12 no-print">
+      <div className="container-x flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
+        <div>© {new Date().getFullYear()} FuturePath AI</div>
+        <div>Built for explorers, switchers, and dreamers.</div>
+      </div>
+    </footer>
   );
 }
