@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { Button } from "./primitives";
+import { Logo } from "./Logo";
 
 export function Hero({ onStart, onExplore }: { onStart: () => void; onExplore: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -26,9 +27,9 @@ export function Hero({ onStart, onExplore }: { onStart: () => void; onExplore: (
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22,1,0.36,1] }}
-          className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-muted-foreground"
+          className="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-muted-foreground"
         >
-          <span className="size-1.5 rounded-full bg-accent animate-pulse" />
+          <Logo size={22} />
           FuturePath AI · v1.0
         </motion.div>
 
