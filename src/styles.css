@@ -39,9 +39,9 @@
   --radius: 0.75rem;
   --background: oklch(0.04 0 0);
   --foreground: oklch(0.985 0 0);
-  --surface: oklch(0.09 0 0);
-  --surface-2: oklch(0.13 0 0);
-  --hairline: oklch(1 0 0 / 8%);
+  --surface: oklch(1 0 0 / 3%);
+  --surface-2: oklch(1 0 0 / 6%);
+  --hairline: oklch(1 0 0 / 6%);
   --card: oklch(0.09 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.09 0 0);
@@ -70,7 +70,7 @@
   * { border-color: var(--color-border); }
   html { scroll-behavior: smooth; }
   body {
-    background-color: var(--color-background);
+    background-color: transparent;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv02","cv03","cv04","ss01";
@@ -83,8 +83,8 @@
 @utility text-balance { text-wrap: balance; }
 @utility container-x { @apply mx-auto w-full max-w-7xl px-6 md:px-10; }
 @utility hairline { border-color: var(--color-hairline); }
-@utility surface { background-color: var(--color-surface); }
-@utility surface-2 { background-color: var(--color-surface-2); }
+@utility surface { background-color: var(--color-surface); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+@utility surface-2 { background-color: var(--color-surface-2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
 @utility gradient-text {
   background: linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.7 0 0) 100%);
