@@ -27,8 +27,9 @@ export function CosmicBackground() {
 
   return (
     <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none">
-      {/* Deep space base */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(8,12,24,1)_0%,_rgba(4,5,10,1)_100%)]" />
+      {/* Deep space base — deeper for stronger contrast */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(5,8,18,1)_0%,_rgba(1,2,6,1)_100%)]" />
+
 
       {/* === TOP-RIGHT LIGHT SOURCE — softened === */}
 
@@ -41,7 +42,8 @@ export function CosmicBackground() {
           scale: coreScale,
           opacity: coreOpacity,
           background:
-            "radial-gradient(circle at 55% 45%, rgba(170,190,255,0.10) 0%, rgba(130,110,240,0.06) 22%, rgba(80,70,200,0.03) 45%, transparent 72%)",
+            "radial-gradient(circle at 55% 45%, rgba(180,200,255,0.20) 0%, rgba(140,120,250,0.12) 22%, rgba(90,80,220,0.06) 45%, transparent 72%)",
+
           filter: "blur(100px)",
           willChange: "transform, opacity",
         }}
@@ -56,7 +58,8 @@ export function CosmicBackground() {
           scale: coreScale,
           opacity: coreOpacity,
           background:
-            "radial-gradient(circle at 60% 40%, rgba(200,210,255,0.22) 0%, rgba(150,135,240,0.13) 18%, rgba(95,85,210,0.06) 40%, transparent 72%)",
+            "radial-gradient(circle at 60% 40%, rgba(210,220,255,0.38) 0%, rgba(160,140,250,0.22) 18%, rgba(105,90,220,0.10) 40%, transparent 72%)",
+
           filter: "blur(60px)",
           willChange: "transform, opacity",
         }}
@@ -72,7 +75,8 @@ export function CosmicBackground() {
           y: nucleusY,
           opacity: nucleusOpacity,
           background:
-            "radial-gradient(circle at 50% 50%, rgba(220,225,255,0.35) 0%, rgba(190,180,255,0.22) 22%, rgba(150,130,240,0.10) 48%, transparent 75%)",
+            "radial-gradient(circle at 50% 50%, rgba(230,235,255,0.55) 0%, rgba(200,190,255,0.34) 22%, rgba(160,140,245,0.16) 48%, transparent 75%)",
+
           filter: "blur(30px)",
           mixBlendMode: "screen",
           willChange: "transform, opacity",
@@ -89,7 +93,8 @@ export function CosmicBackground() {
           y: nucleusY,
           opacity: nucleusOpacity,
           background:
-            "radial-gradient(circle, rgba(230,230,255,0.45) 0%, rgba(200,200,255,0.15) 40%, transparent 75%)",
+            "radial-gradient(circle, rgba(240,240,255,0.7) 0%, rgba(210,210,255,0.25) 40%, transparent 75%)",
+
           filter: "blur(10px)",
           mixBlendMode: "screen",
         }}
@@ -105,7 +110,8 @@ export function CosmicBackground() {
           opacity: shaftOpacity,
           transform: "rotate(28deg) translateX(20%)",
           background:
-            "linear-gradient(180deg, rgba(190,210,255,0.09) 0%, rgba(150,170,255,0.04) 30%, transparent 65%)",
+            "linear-gradient(180deg, rgba(200,220,255,0.18) 0%, rgba(160,180,255,0.08) 30%, transparent 65%)",
+
           filter: "blur(44px)",
           maskImage:
             "linear-gradient(180deg, black 0%, rgba(0,0,0,0.55) 40%, transparent 80%)",
@@ -159,7 +165,8 @@ export function CosmicBackground() {
           y: poolY,
           opacity: poolOpacity,
           background:
-            "radial-gradient(ellipse at 72% 50%, rgba(160,150,245,0.09) 0%, rgba(90,110,210,0.03) 45%, transparent 75%)",
+            "radial-gradient(ellipse at 72% 50%, rgba(170,160,250,0.16) 0%, rgba(100,120,220,0.06) 45%, transparent 75%)",
+
           filter: "blur(80px)",
           willChange: "transform, opacity",
         }}
@@ -193,8 +200,9 @@ export function CosmicBackground() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.25) 100%)",
+            "radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.55) 100%)",
         }}
+
       />
     </div>
   );
