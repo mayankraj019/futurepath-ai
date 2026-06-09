@@ -200,8 +200,9 @@ export function CosmicBackground() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.25) 100%)",
+            "radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.55) 100%)",
         }}
+
       />
     </div>
   );
