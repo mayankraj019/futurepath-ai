@@ -28,11 +28,11 @@ export function CosmicBackground() {
   return (
     <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none">
       {/* Deep space base */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(10,18,38,1)_0%,_rgba(3,4,9,1)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(8,12,24,1)_0%,_rgba(4,5,10,1)_100%)]" />
 
-      {/* === TOP-RIGHT LIGHT SOURCE — physically layered === */}
+      {/* === TOP-RIGHT LIGHT SOURCE — softened === */}
 
-      {/* L1: Far atmospheric bloom (largest, softest, longest falloff) */}
+      {/* L1: Far atmospheric bloom */}
       <motion.div
         className="absolute -top-[35%] -right-[25%] w-[90vw] h-[90vw] rounded-full"
         style={{
@@ -41,13 +41,13 @@ export function CosmicBackground() {
           scale: coreScale,
           opacity: coreOpacity,
           background:
-            "radial-gradient(circle at 55% 45%, rgba(170,190,255,0.22) 0%, rgba(130,110,240,0.14) 22%, rgba(80,70,200,0.06) 45%, rgba(40,40,120,0.02) 65%, transparent 80%)",
-          filter: "blur(80px)",
+            "radial-gradient(circle at 55% 45%, rgba(170,190,255,0.10) 0%, rgba(130,110,240,0.06) 22%, rgba(80,70,200,0.03) 45%, transparent 72%)",
+          filter: "blur(100px)",
           willChange: "transform, opacity",
         }}
       />
 
-      {/* L2: Mid corona (defines the warm/cool gradient transition) */}
+      {/* L2: Mid corona */}
       <motion.div
         className="absolute -top-[18%] -right-[10%] w-[50vw] h-[50vw] rounded-full"
         style={{
@@ -56,15 +56,15 @@ export function CosmicBackground() {
           scale: coreScale,
           opacity: coreOpacity,
           background:
-            "radial-gradient(circle at 60% 40%, rgba(210,220,255,0.55) 0%, rgba(160,140,255,0.32) 16%, rgba(100,90,220,0.14) 38%, rgba(50,50,140,0.04) 62%, transparent 78%)",
-          filter: "blur(48px)",
+            "radial-gradient(circle at 60% 40%, rgba(200,210,255,0.22) 0%, rgba(150,135,240,0.13) 18%, rgba(95,85,210,0.06) 40%, transparent 72%)",
+          filter: "blur(60px)",
           willChange: "transform, opacity",
         }}
         animate={{ scale: [1, 1.04, 1] }}
         transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* L3: Hot nucleus — narrow falloff, near-white center, with pulse */}
+      {/* L3: Soft nucleus (no more white-hot center) */}
       <motion.div
         className="absolute -top-[7%] -right-[2%] w-[20vw] h-[20vw] rounded-full"
         style={{
@@ -72,8 +72,8 @@ export function CosmicBackground() {
           y: nucleusY,
           opacity: nucleusOpacity,
           background:
-            "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95) 0%, rgba(230,220,255,0.6) 18%, rgba(170,150,255,0.25) 42%, rgba(120,100,240,0.08) 65%, transparent 80%)",
-          filter: "blur(22px)",
+            "radial-gradient(circle at 50% 50%, rgba(220,225,255,0.35) 0%, rgba(190,180,255,0.22) 22%, rgba(150,130,240,0.10) 48%, transparent 75%)",
+          filter: "blur(30px)",
           mixBlendMode: "screen",
           willChange: "transform, opacity",
         }}
@@ -81,7 +81,7 @@ export function CosmicBackground() {
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* L4: Tiny core highlight (sharpest point) */}
+      {/* L4: Subtle core glint */}
       <motion.div
         className="absolute top-[2%] right-[3%] w-[6vw] h-[6vw] rounded-full"
         style={{
@@ -89,12 +89,12 @@ export function CosmicBackground() {
           y: nucleusY,
           opacity: nucleusOpacity,
           background:
-            "radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0.4) 35%, transparent 70%)",
-          filter: "blur(6px)",
+            "radial-gradient(circle, rgba(230,230,255,0.45) 0%, rgba(200,200,255,0.15) 40%, transparent 75%)",
+          filter: "blur(10px)",
           mixBlendMode: "screen",
         }}
-        animate={{ opacity: [0.85, 1, 0.85] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        animate={{ opacity: [0.5, 0.7, 0.5] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       />
 
       {/* L5: Diagonal god-ray shaft */}
