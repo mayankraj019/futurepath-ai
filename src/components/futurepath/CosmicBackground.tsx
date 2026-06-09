@@ -27,8 +27,9 @@ export function CosmicBackground() {
 
   return (
     <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none">
-      {/* Deep space base */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(8,12,24,1)_0%,_rgba(4,5,10,1)_100%)]" />
+      {/* Deep space base — deeper for stronger contrast */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(5,8,18,1)_0%,_rgba(1,2,6,1)_100%)]" />
+
 
       {/* === TOP-RIGHT LIGHT SOURCE — softened === */}
 
