@@ -165,7 +165,8 @@ export function CosmicBackground() {
           y: poolY,
           opacity: poolOpacity,
           background:
-            "radial-gradient(ellipse at 72% 50%, rgba(160,150,245,0.09) 0%, rgba(90,110,210,0.03) 45%, transparent 75%)",
+            "radial-gradient(ellipse at 72% 50%, rgba(170,160,250,0.16) 0%, rgba(100,120,220,0.06) 45%, transparent 75%)",
+
           filter: "blur(80px)",
           willChange: "transform, opacity",
         }}
