@@ -7,12 +7,18 @@ export function useLocalStorage<T>(key: string, initial: T) {
     try {
       const raw = localStorage.getItem(key);
       if (raw) setValue(JSON.parse(raw));
-    } catch {}
+    } catch {
+      // Ignore storage read errors in SSR/incognito modes
+    }
     setHydrated(true);
   }, [key]);
   useEffect(() => {
     if (!hydrated) return;
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore storage write errors
+    }
   }, [key, value, hydrated]);
   return [value, setValue, hydrated] as const;
 }
