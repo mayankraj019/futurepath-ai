@@ -93,7 +93,8 @@ export function CosmicBackground() {
           y: nucleusY,
           opacity: nucleusOpacity,
           background:
-            "radial-gradient(circle, rgba(230,230,255,0.45) 0%, rgba(200,200,255,0.15) 40%, transparent 75%)",
+            "radial-gradient(circle, rgba(240,240,255,0.7) 0%, rgba(210,210,255,0.25) 40%, transparent 75%)",
+
           filter: "blur(10px)",
           mixBlendMode: "screen",
         }}
