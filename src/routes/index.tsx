@@ -36,7 +36,15 @@ function Index() {
 
   return (
     <main>
-      <Nav />
+      <Nav
+        onDashboard={() => {
+          if (completed) {
+            document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth" });
+          } else {
+            document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" });
+          }
+        }}
+      />
       <Hero
         onStart={() => document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })}
         onExplore={() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }) ?? document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })}
@@ -65,17 +73,18 @@ function Index() {
   );
 }
 
-function Nav() {
+function Nav({ onDashboard }: { onDashboard: () => void }) {
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   return (
     <header className="fixed top-0 inset-x-0 z-50 no-print">
       <div className="container-x flex items-center justify-between py-5">
-        <a href="#" className="flex items-center font-display text-sm tracking-tight">
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center font-display text-sm tracking-tight">
           <Logo size={26} withWordmark />
-        </a>
+        </button>
         <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-          <a href="#story" className="hover:text-foreground transition">Why</a>
-          <a href="#assessment" className="hover:text-foreground transition">Assessment</a>
-          <a href="#dashboard" className="hover:text-foreground transition">Dashboard</a>
+          <button onClick={() => go("story")} className="hover:text-foreground transition">Why</button>
+          <button onClick={() => go("assessment")} className="hover:text-foreground transition">Assessment</button>
+          <button onClick={onDashboard} className="hover:text-foreground transition">Dashboard</button>
         </nav>
       </div>
     </header>
