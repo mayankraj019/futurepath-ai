@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import logoSrc from "@/assets/logo.png";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CosmicBackground } from "@/components/futurepath/CosmicBackground";
 
@@ -87,6 +88,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "icon", type: "image/png", href: logoSrc },
+      { rel: "shortcut icon", href: logoSrc },
+      { rel: "apple-touch-icon", href: logoSrc },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
