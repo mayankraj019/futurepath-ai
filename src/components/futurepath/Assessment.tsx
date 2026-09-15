@@ -23,11 +23,18 @@ export function Assessment({
   onComplete: () => void;
 }) {
   const [step, setStep] = useState(0);
+  const [attempted, setAttempted] = useState(false);
   const completeness = profileCompleteness(profile);
 
   const toggle = (key: "interests" | "traits" | "goals", value: string) => {
+    setAttempted(false);
     const arr = profile[key];
     setProfile({ ...profile, [key]: arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value] });
+  };
+
+  const updateProfile = (patch: Partial<Profile>) => {
+    setAttempted(false);
+    setProfile({ ...profile, ...patch });
   };
 
   const canProceed = (() => {
@@ -41,6 +48,36 @@ export function Assessment({
       default: return false;
     }
   })();
+
+  const missingHint = (() => {
+    switch (step) {
+      case 0:
+        const missing = [];
+        if (!profile.name.trim()) missing.push("name");
+        if (!profile.ageRange) missing.push("age range");
+        if (!profile.education) missing.push("education level");
+        return missing.length ? `Please enter your ${missing.join(", ")}` : "";
+      case 1: return !profile.stream ? "Please select your current stream" : "";
+      case 2: return profile.interests.length === 0 ? "Please select at least 1 interest" : "";
+      case 3: return profile.traits.length === 0 ? "Please select at least 1 trait" : "";
+      case 4: return !profile.workPref ? "Please select your work preference" : "";
+      case 5: return profile.goals.length === 0 ? "Please select at least 1 goal to reveal your future" : "";
+      default: return "";
+    }
+  })();
+
+  const handleNext = () => {
+    if (!canProceed) {
+      setAttempted(true);
+      return;
+    }
+    setAttempted(false);
+    if (step < STEPS.length - 1) {
+      setStep(step + 1);
+    } else {
+      onComplete();
+    }
+  };
 
   return (
     <div id="assessment" className="relative py-24 md:py-32">
@@ -76,17 +113,17 @@ export function Assessment({
                     <Field label="Your name">
                       <input
                         value={profile.name}
-                        onChange={e => setProfile({ ...profile, name: e.target.value })}
+                        onChange={e => updateProfile({ name: e.target.value })}
                         placeholder="Alex Morgan"
                         className="input"
                       />
                     </Field>
                     <Field label="Age range">
-                      <SelectChips options={AGE_RANGES} value={profile.ageRange} onChange={v => setProfile({ ...profile, ageRange: v })} />
+                      <SelectChips options={AGE_RANGES} value={profile.ageRange} onChange={v => updateProfile({ ageRange: v })} />
                     </Field>
                     <div className="md:col-span-2">
                       <Field label="Education level">
-                        <SelectChips options={EDU_LEVELS} value={profile.education} onChange={v => setProfile({ ...profile, education: v })} />
+                        <SelectChips options={EDU_LEVELS} value={profile.education} onChange={v => updateProfile({ education: v })} />
                       </Field>
                     </div>
                   </div>
@@ -94,7 +131,7 @@ export function Assessment({
                 {step === 1 && (
                   <div className="flex flex-wrap gap-3">
                     {STREAMS.map(s => (
-                      <Chip key={s} active={profile.stream === s} onClick={() => setProfile({ ...profile, stream: s })}>{s}</Chip>
+                      <Chip key={s} active={profile.stream === s} onClick={() => updateProfile({ stream: s })}>{s}</Chip>
                     ))}
                   </div>
                 )}
@@ -107,7 +144,7 @@ export function Assessment({
                 {step === 4 && (
                   <div className="flex flex-wrap gap-3">
                     {WORK_PREFS.map(s => (
-                      <Chip key={s} active={profile.workPref === s} onClick={() => setProfile({ ...profile, workPref: s })}>{s}</Chip>
+                      <Chip key={s} active={profile.workPref === s} onClick={() => updateProfile({ workPref: s })}>{s}</Chip>
                     ))}
                   </div>
                 )}
@@ -118,14 +155,22 @@ export function Assessment({
             </AnimatePresence>
           </div>
 
-          <div className="mt-12 flex items-center gap-3">
-            <Button variant="outline" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
-              ← Back
-            </Button>
-            {step < STEPS.length - 1 ? (
-              <Button onClick={() => setStep(step + 1)} disabled={!canProceed}>Continue →</Button>
-            ) : (
-              <Button onClick={onComplete} disabled={!canProceed}>Reveal my future →</Button>
+          <div>
+            <div className="mt-12 flex items-center gap-3">
+              <Button variant="outline" onClick={() => { setAttempted(false); setStep(Math.max(0, step - 1)); }} disabled={step === 0}>
+                ← Back
+              </Button>
+              {step < STEPS.length - 1 ? (
+                <Button onClick={handleNext}>Continue →</Button>
+              ) : (
+                <Button onClick={handleNext}>Reveal my future →</Button>
+              )}
+            </div>
+
+            {missingHint && (
+              <p className={`mt-3 text-xs transition-colors duration-200 ${attempted ? "text-amber-400 font-medium animate-pulse" : "text-muted-foreground/70"}`}>
+                💡 {missingHint}
+              </p>
             )}
           </div>
         </div>

@@ -27,6 +27,14 @@ function Index() {
 
   const resultsRef = useRef<HTMLDivElement>(null);
 
+  const handleComplete = () => {
+    setCompleted(true);
+    setTimeout(() => {
+      const el = document.getElementById("results") || resultsRef.current;
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
+
   useEffect(() => {
     if (completed) {
       // give layout a tick
@@ -50,7 +58,7 @@ function Index() {
         onExplore={() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }) ?? document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })}
       />
       <Storytelling />
-      <Assessment profile={profile} setProfile={setProfile} onComplete={() => setCompleted(true)} />
+      <Assessment profile={profile} setProfile={setProfile} onComplete={handleComplete} />
 
       {completed && (
         <div ref={resultsRef}>
@@ -74,19 +82,96 @@ function Index() {
 }
 
 function Nav({ onDashboard }: { onDashboard: () => void }) {
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const go = (id: string) => {
+    setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
-    <header className="fixed top-0 inset-x-0 z-50 no-print">
-      <div className="container-x flex items-center justify-between py-5">
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center font-display text-sm tracking-tight">
+    <header
+      className={`fixed top-0 inset-x-0 z-50 no-print transition-all duration-300 ${
+        scrolled
+          ? "bg-background/80 backdrop-blur-xl border-b border-white/10 py-3.5 shadow-2xl shadow-black/40"
+          : "bg-gradient-to-b from-black/80 via-black/30 to-transparent py-5"
+      }`}
+    >
+      <div className="container-x flex items-center justify-between">
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="flex items-center gap-2 font-display text-sm tracking-tight hover:opacity-90 transition text-foreground"
+        >
           <Logo size={26} withWordmark />
         </button>
-        <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-          <button onClick={() => go("story")} className="hover:text-foreground transition">Why</button>
-          <button onClick={() => go("assessment")} className="hover:text-foreground transition">Assessment</button>
-          <button onClick={onDashboard} className="hover:text-foreground transition">Dashboard</button>
+
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
+          <button onClick={() => go("story")} className="hover:text-foreground transition-colors">
+            Why
+          </button>
+          <button onClick={() => go("assessment")} className="hover:text-foreground transition-colors">
+            Assessment
+          </button>
+          <button onClick={onDashboard} className="hover:text-foreground transition-colors">
+            Dashboard
+          </button>
+          <button
+            onClick={() => go("assessment")}
+            className="rounded-full bg-white/10 hover:bg-white/20 text-foreground px-4 py-1.5 text-xs font-semibold border border-white/15 transition-all hover:scale-[1.03] active:scale-95"
+          >
+            Start Assessment →
+          </button>
         </nav>
+
+        {/* Mobile menu button */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
+          aria-label="Toggle menu"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {mobileMenuOpen ? (
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
       </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-background/95 backdrop-blur-2xl border-b border-white/10 px-6 py-6 space-y-4 text-sm font-medium animate-in fade-in slide-in-from-top-2">
+          <button onClick={() => go("story")} className="block w-full text-left py-2 text-muted-foreground hover:text-foreground">
+            Why
+          </button>
+          <button onClick={() => go("assessment")} className="block w-full text-left py-2 text-muted-foreground hover:text-foreground">
+            Assessment
+          </button>
+          <button onClick={() => { setMobileMenuOpen(false); onDashboard(); }} className="block w-full text-left py-2 text-muted-foreground hover:text-foreground">
+            Dashboard
+          </button>
+          <button
+            onClick={() => go("assessment")}
+            className="w-full text-center rounded-full bg-accent text-accent-foreground py-2.5 text-xs font-semibold"
+          >
+            Start Assessment →
+          </button>
+        </div>
+      )}
     </header>
   );
 }
