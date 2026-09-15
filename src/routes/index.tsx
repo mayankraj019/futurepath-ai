@@ -114,7 +114,7 @@ function Nav({ onDashboard }: { onDashboard: () => void }) {
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="flex items-center gap-2 font-display text-sm tracking-tight hover:opacity-90 transition text-foreground"
         >
-          <Logo size={26} withWordmark />
+          <Logo size={30} withWordmark />
         </button>
 
         {/* Desktop Nav */}
