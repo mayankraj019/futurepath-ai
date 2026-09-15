@@ -78,6 +78,11 @@ import {
   type EvaluatedSkillGap,
 } from "./readinessEngine.ts";
 
+import {
+  evaluateRealWorldPrediction,
+  type RealWorldPredictionResult,
+} from "./marketPredictionEngine.ts";
+
 export { STREAM_CATEGORY_AFFINITY };
 
 export interface CareerMatchResult {
@@ -100,6 +105,7 @@ export interface CareerMatchResult {
   strongestFactors: string[];
   weakestFactors: string[];
   contradictions: string[];
+  realWorldPrediction: RealWorldPredictionResult;
 }
 
 // -------------------------------------------------------------------------
@@ -1803,6 +1809,9 @@ export function evaluateCareerMatch(profile: Profile, career: Career): CareerMat
   const strongestFactors = sortedFactors.slice(0, 3).map(f => `${factorLabels[f.dimension]} (${f.score}%)`);
   const weakestFactors = sortedFactors.slice(-2).reverse().map(f => `${factorLabels[f.dimension]} (${f.score}%)`);
 
+  // 7. Real-World Market Prediction
+  const realWorldPrediction = evaluateRealWorldPrediction(profile, career, { readiness });
+
   return {
     career,
     score: careerFit,
@@ -1823,6 +1832,7 @@ export function evaluateCareerMatch(profile: Profile, career: Career): CareerMat
     strongestFactors,
     weakestFactors,
     contradictions,
+    realWorldPrediction,
   };
 }
 

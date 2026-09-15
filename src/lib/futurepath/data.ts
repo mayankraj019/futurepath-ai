@@ -86,3 +86,8 @@ export {
   type RankedLearningResource,
   type PersonalizedLearningRecommendations,
 } from "./learningEngine.ts";
+
+export {
+  evaluateRealWorldPrediction,
+  type RealWorldPredictionResult,
+} from "./marketPredictionEngine.ts";

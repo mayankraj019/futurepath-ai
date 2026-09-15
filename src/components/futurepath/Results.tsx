@@ -156,6 +156,50 @@ export function Results({
                 <div className="text-sm text-muted-foreground">Based on your skills, adaptability, learning mindset, and career alignment.</div>
               </div>
             </div>
+
+            {top.realWorldPrediction && (
+              <div className="mt-8 surface hairline border rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Real-World Career Prediction</span>
+                  <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full border border-accent/30 text-accent font-medium">
+                    2026–2035 Market Model
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <div className="surface-2 hairline border rounded-xl p-3">
+                    <div className="text-[11px] text-muted-foreground">Transition Feasibility</div>
+                    <div className="mt-1 font-display text-2xl text-foreground">
+                      <AnimatedNumber value={top.realWorldPrediction.transitionFeasibility} />%
+                    </div>
+                    <div className="text-[10px] text-accent mt-0.5">{top.realWorldPrediction.feasibilityTier}</div>
+                  </div>
+                  <div className="surface-2 hairline border rounded-xl p-3">
+                    <div className="text-[11px] text-muted-foreground">Estimated Runway</div>
+                    <div className="mt-1 font-display text-2xl text-foreground">
+                      {top.realWorldPrediction.estimatedRunwayMonths}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">to job readiness</div>
+                  </div>
+                  <div className="surface-2 hairline border rounded-xl p-3">
+                    <div className="text-[11px] text-muted-foreground">AI Resilience</div>
+                    <div className="mt-1 font-display text-2xl text-foreground">
+                      {top.realWorldPrediction.aiResilienceScore}%
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">{top.realWorldPrediction.aiResilienceTier}</div>
+                  </div>
+                  <div className="surface-2 hairline border rounded-xl p-3">
+                    <div className="text-[11px] text-muted-foreground">Market Competition</div>
+                    <div className="mt-1 font-medium text-sm text-foreground truncate">
+                      {top.realWorldPrediction.competitionDensity}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">{top.realWorldPrediction.marketDemandGrowthRate}</div>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed pt-1 border-t hairline">
+                  {top.realWorldPrediction.marketContext}
+                </p>
+              </div>
+            )}
           </Reveal>
           <Reveal delay={0.1}>
             <Eyebrow>Skill gap</Eyebrow>
@@ -512,10 +556,11 @@ function Learning({
 function Dashboard({
   profile, readiness, top, milestones, onReset,
 }: {
-  profile: Profile; readiness: number; top: { career: Career; score: number };
+  profile: Profile; readiness: number; top: { career: Career; score: number; realWorldPrediction?: any };
   milestones: boolean[]; onReset: () => void;
 }) {
   const done = useMemo(() => milestones.filter(Boolean).length, [milestones]);
+  const runway = top.realWorldPrediction?.estimatedRunwayMonths;
   return (
     <Section id="dashboard">
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -533,7 +578,7 @@ function Dashboard({
         <Card label="Future readiness" value={`${readiness}`} sub="/ 100" />
         <Card label="Top match" value={top.career.name} sub={`${top.score}% fit`} />
         <Card label="Roadmap progress" value={`${done}`} sub={`of ${milestones.length} phases`} />
-        <Card label="Stream" value={profile.stream || "—"} sub={profile.workPref || "—"} />
+        <Card label="Stream & Runway" value={profile.stream || "—"} sub={runway ? `Estimated runway: ${runway}` : (profile.workPref || "—")} />
       </div>
 
       <div className="mt-6 grid lg:grid-cols-2 gap-4">
