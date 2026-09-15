@@ -19,12 +19,12 @@ export function Logo({
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <img
-        src={logoSrc}
+        src={`${logoSrc}?v=3`}
         alt="FuturePath AI"
         width={size}
         height={size}
         style={{ width: size, height: size }}
-        className="object-contain select-none transition-transform hover:scale-105"
+        className="object-contain select-none rounded-lg transition-transform hover:scale-105"
         draggable={false}
       />
       {withWordmark && (
