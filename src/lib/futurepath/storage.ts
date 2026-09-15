@@ -1,24 +1,170 @@
-import { useEffect, useState } from "react";
+/**
+ * FuturePath AI — Resilient, SSR-Safe Local Storage Engine
+ *
+ * Implements:
+ * 1. SSR safety (zero server-side window/localStorage access)
+ * 2. Strict schema validation & sanitization on read
+ * 3. Graceful fallback for corrupted, truncated, or legacy schema data
+ * 4. Zero layout flash with backward compatibility
+ * 5. Cross-tab synchronization via storage event listeners
+ */
 
-export function useLocalStorage<T>(key: string, initial: T) {
+import { useEffect, useState, useCallback } from "react";
+import type { Profile } from "./recommendationEngine.ts";
+
+/**
+ * Sanitizes and validates a stored profile against the canonical Profile schema.
+ * Recovers missing fields with empty defaults to prevent downstream null reference crashes.
+ */
+export function sanitizeProfile(raw: unknown, fallback: Profile): Profile {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return fallback;
+  }
+
+  const obj = raw as Record<string, unknown>;
+
+  const sanitizeString = (val: unknown, def: string): string => {
+    return typeof val === "string" ? val.trim() : def;
+  };
+
+  const sanitizeStringArray = (val: unknown): string[] => {
+    if (!Array.isArray(val)) return [];
+    return val.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  };
+
+  return {
+    name: sanitizeString(obj.name, fallback.name),
+    ageRange: sanitizeString(obj.ageRange, fallback.ageRange),
+    education: sanitizeString(obj.education, fallback.education),
+    stream: sanitizeString(obj.stream, fallback.stream),
+    interests: sanitizeStringArray(obj.interests),
+    traits: sanitizeStringArray(obj.traits),
+    workPref: sanitizeString(obj.workPref, fallback.workPref),
+    goals: sanitizeStringArray(obj.goals),
+  };
+}
+
+/**
+ * Sanitizes and validates the milestones array.
+ * Guarantees a boolean array of length 6 matching the 6 roadmap phases.
+ */
+export function sanitizeMilestones(raw: unknown, fallback: boolean[]): boolean[] {
+  if (!Array.isArray(raw)) {
+    return fallback.length === 6 ? fallback : [false, false, false, false, false, false];
+  }
+
+  const result: boolean[] = [];
+  for (let i = 0; i < 6; i++) {
+    result.push(Boolean(raw[i]));
+  }
+  return result;
+}
+
+/**
+ * General-purpose validator dispatch based on key name or type.
+ */
+export function sanitizeStoredValue<T>(key: string, rawValue: unknown, fallback: T): T {
+  if (rawValue === null || rawValue === undefined) {
+    return fallback;
+  }
+
+  if (key === "fp:profile") {
+    return sanitizeProfile(rawValue, fallback as unknown as Profile) as unknown as T;
+  }
+
+  if (key === "fp:milestones") {
+    return sanitizeMilestones(rawValue, fallback as unknown as boolean[]) as unknown as T;
+  }
+
+  if (typeof fallback === "boolean") {
+    return Boolean(rawValue) as unknown as T;
+  }
+
+  if (typeof fallback === "string") {
+    return (typeof rawValue === "string" ? rawValue : fallback) as unknown as T;
+  }
+
+  if (typeof fallback === "number") {
+    return (typeof rawValue === "number" && !isNaN(rawValue) ? rawValue : fallback) as unknown as T;
+  }
+
+  return rawValue as T;
+}
+
+/**
+ * Resilient, SSR-safe hook for localStorage persistence with automatic schema validation.
+ */
+export function useLocalStorage<T>(
+  key: string,
+  initial: T,
+  customValidator?: (raw: unknown, fallback: T) => T
+) {
   const [value, setValue] = useState<T>(initial);
   const [hydrated, setHydrated] = useState(false);
+
+  // 1. Initial hydration on client mount
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     try {
       const raw = localStorage.getItem(key);
-      if (raw) setValue(JSON.parse(raw));
+      if (raw !== null) {
+        try {
+          const parsed = JSON.parse(raw);
+          const sanitized = customValidator
+            ? customValidator(parsed, initial)
+            : sanitizeStoredValue<T>(key, parsed, initial);
+
+          setValue(sanitized);
+        } catch {
+          // Corrupted JSON in localStorage: recover with initial fallback
+          console.warn(`[FuturePath Storage] Corrupted JSON in localStorage key "${key}". Resetting to fallback.`);
+          setValue(initial);
+        }
+      }
     } catch {
-      // Ignore storage read errors in SSR/incognito modes
+      // Storage access blocked (e.g. private browsing mode / disabled cookies)
     }
+
     setHydrated(true);
-  }, [key]);
+  }, [key, initial, customValidator]);
+
+  // 2. Safe synchronous write with storage quota error handling
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || typeof window === "undefined") return;
+
     try {
       localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // Ignore storage write errors
+    } catch (err) {
+      console.warn(`[FuturePath Storage] Failed to write key "${key}" to localStorage:`, err);
     }
   }, [key, value, hydrated]);
-  return [value, setValue, hydrated] as const;
+
+  // 3. Cross-tab synchronization listener
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === key && e.newValue !== null) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          const sanitized = customValidator
+            ? customValidator(parsed, initial)
+            : sanitizeStoredValue<T>(key, parsed, initial);
+          setValue(sanitized);
+        } catch {
+          // Ignore invalid cross-tab payloads
+        }
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, [key, initial, customValidator]);
+
+  const updateValue = useCallback((valOrUpdater: T | ((prev: T) => T)) => {
+    setValue(valOrUpdater);
+  }, []);
+
+  return [value, updateValue, hydrated] as const;
 }

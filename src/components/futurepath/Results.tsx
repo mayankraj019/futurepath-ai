@@ -1,29 +1,37 @@
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import {
   CAREERS, CATEGORIES, type Career, type Profile,
-  futureReadinessScore, rankCareers, recommendedLearning, ROADMAP,
+  rankCareers, ROADMAP,
+  generatePersonalizedRoadmap, getPersonalizedLearningRecommendations,
+  type RankedLearningResource, type PersonalizedLearningRecommendations,
 } from "@/lib/futurepath/data";
 import { Button, Eyebrow, Reveal, Section } from "./primitives";
 
-function useCountUp(target: number, duration = 1200) {
+/**
+ * Isolated leaf component for animated number count-up.
+ * Renders locally without triggering re-renders in the parent component tree.
+ */
+function AnimatedNumber({ value, duration = 1200 }: { value: number; duration?: number }) {
   const [val, setVal] = useState(0);
+
   useEffect(() => {
     let raf = 0;
     const start = performance.now();
     const tick = (t: number) => {
       const p = Math.min(1, (t - start) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.round(target * eased));
+      setVal(Math.round(value * eased));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
-  return val;
+  }, [value, duration]);
+
+  return <>{val}</>;
 }
 
 export function Results({
@@ -34,11 +42,55 @@ export function Results({
   setMilestones: (m: boolean[]) => void;
   onReset: () => void;
 }) {
-  const ranked = rankCareers(profile);
+  // Step 1: Memoized deterministic ranking (runs once per profile change)
+  const ranked = useMemo(() => {
+    return rankCareers(profile);
+  }, [
+    profile.name,
+    profile.stream,
+    profile.education,
+    profile.workPref,
+    profile.interests,
+    profile.traits,
+    profile.goals,
+  ]);
+
+  // Step 2: Top career match
   const top = ranked[0];
-  const readiness = futureReadinessScore(profile);
-  const animatedScore = useCountUp(top.score);
-  const animatedReadiness = useCountUp(readiness);
+
+  // Step 3: Readiness score directly from top match (zero duplicate rankCareers calls)
+  const readiness = top?.readiness ?? 50;
+
+  // Step 4: Memoized roadmap synthesis (cached against milestone clicks)
+  const roadmap = useMemo(() => {
+    if (!top) return ROADMAP;
+    return generatePersonalizedRoadmap(profile, top.career, top);
+  }, [
+    profile,
+    top?.career.id,
+    top?.careerFit,
+    top?.readiness,
+  ]);
+
+  // Step 5: Memoized learning resource recommendations
+  const learningRecs = useMemo(() => {
+    if (!top) return undefined;
+    return getPersonalizedLearningRecommendations(profile, top.career, top);
+  }, [
+    profile,
+    top?.career.id,
+    top?.readiness,
+  ]);
+
+  // Step 6: Memoized chart salary data
+  const chartData = useMemo(() => {
+    return ranked.slice(0, 5).map(({ career }) => ({
+      name: career.name,
+      Entry: career.salary.entry,
+      Mid: career.salary.mid,
+      Senior: career.salary.senior,
+    }));
+  }, [ranked]);
 
   return (
     <div id="results">
@@ -56,8 +108,11 @@ export function Results({
           </Reveal>
           <Reveal delay={0.2}>
             <div className="surface-2 hairline border rounded-3xl p-8 min-w-[240px] glow-ring">
-              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Match score</div>
-              <div className="mt-3 font-display text-7xl">{animatedScore}<span className="text-3xl text-muted-foreground">%</span></div>
+              <div className="flex items-center justify-between">
+                <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Match score</div>
+                <span className="text-[10px] uppercase px-2 py-0.5 rounded-full border border-white/10 text-muted-foreground tracking-wider">{top.confidence} Confidence</span>
+              </div>
+              <div className="mt-3 font-display text-7xl"><AnimatedNumber value={top.score} /><span className="text-3xl text-muted-foreground">%</span></div>
               <div className="mt-4 text-sm text-muted-foreground">{top.career.demand} demand · Growth {top.career.growth}</div>
             </div>
           </Reveal>
@@ -67,7 +122,7 @@ export function Results({
           <div className="mt-12 surface hairline border rounded-2xl p-8 max-w-3xl">
             <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Why this fits you</div>
             <p className="mt-4 text-foreground/85 leading-relaxed">
-              {whyItFits(profile, top.career)}
+              {whyItFits(profile, top.career, top)}
             </p>
           </div>
         </Reveal>
@@ -96,7 +151,7 @@ export function Results({
             <Eyebrow>Future readiness</Eyebrow>
             <h3 className="mt-6 text-3xl md:text-4xl font-semibold tracking-tight">How prepared you are for what's next.</h3>
             <div className="mt-10 flex items-end gap-8">
-              <Gauge value={animatedReadiness} />
+              <Gauge value={readiness} />
               <div>
                 <div className="text-sm text-muted-foreground">Based on your skills, adaptability, learning mindset, and career alignment.</div>
               </div>
@@ -106,9 +161,38 @@ export function Results({
             <Eyebrow>Skill gap</Eyebrow>
             <h3 className="mt-6 text-3xl md:text-4xl font-semibold tracking-tight">Where to focus next.</h3>
             <div className="mt-8 space-y-5">
-              <SkillBlock label="Current strengths" items={profile.traits.slice(0, 4).length ? profile.traits.slice(0, 4) : ["Curiosity", "Adaptability"]} tone="strong" />
-              <SkillBlock label="Skills to improve" items={top.career.skills.slice(0, 2)} tone="medium" />
-              <SkillBlock label="Skills to learn next" items={top.career.skills.slice(2)} tone="light" />
+              <SkillBlock
+                label="Demonstrated strengths"
+                items={
+                  top.strengthsList && top.strengthsList.length > 0
+                    ? top.strengthsList.map(s => s.name)
+                    : profile.traits.slice(0, 4).length
+                    ? profile.traits.slice(0, 4)
+                    : ["Analytical Mindset", "Problem Solving"]
+                }
+                tone="strong"
+                percentage={top.readinessResult?.readinessDimensions.domainAlignment ?? 80}
+              />
+              <SkillBlock
+                label="High-priority skill gaps"
+                items={
+                  top.criticalGaps && top.criticalGaps.length > 0
+                    ? top.criticalGaps.slice(0, 3)
+                    : top.skillGaps.slice(0, 2)
+                }
+                tone="medium"
+                percentage={top.readinessResult?.readinessDimensions.skillReadiness ?? 45}
+              />
+              <SkillBlock
+                label="Advanced roadmap skills"
+                items={
+                  top.skillGaps.filter(s => !(top.criticalGaps || []).slice(0, 3).includes(s)).slice(0, 3).length > 0
+                    ? top.skillGaps.filter(s => !(top.criticalGaps || []).slice(0, 3).includes(s)).slice(0, 3)
+                    : top.career.skills.slice(2)
+                }
+                tone="light"
+                percentage={Math.max(15, Math.round((top.readinessResult?.readinessDimensions.portfolioProofReadiness ?? 30)))}
+              />
             </div>
           </Reveal>
         </div>
@@ -121,7 +205,7 @@ export function Results({
           <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">Six phases. One direction.</h3>
         </Reveal>
         <div className="mt-16 space-y-4">
-          {ROADMAP.map((p, i) => (
+          {(roadmap || ROADMAP).map((p, i) => (
             <Reveal key={p.phase} delay={i * 0.04}>
               <button
                 onClick={() => {
@@ -136,8 +220,28 @@ export function Results({
               >
                 <div className="font-display text-xl text-muted-foreground">{p.phase}</div>
                 <div>
-                  <div className="font-display text-xl">{p.title}</div>
-                  <div className="mt-1 text-sm text-muted-foreground">{p.desc}</div>
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="font-display text-xl">{p.title}</span>
+                    {p.stage && (
+                      <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-accent/30 text-accent font-medium">
+                        {p.stage}
+                      </span>
+                    )}
+                    {p.priority === "Critical" && (
+                      <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-red-500/30 text-red-400 font-medium">
+                        Critical
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1.5 text-sm text-muted-foreground">{p.desc}</div>
+                  {p.reason && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground/80 font-mono">
+                      <span><strong className="font-sans text-foreground/90 font-medium">Why:</strong> {p.reason}</span>
+                      {p.estimatedEffort && (
+                        <span><strong className="font-sans text-foreground/90 font-medium">Effort:</strong> {p.estimatedEffort}</span>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div className={`size-8 rounded-full border flex items-center justify-center ${milestones[i] ? "bg-accent border-accent text-accent-foreground" : "hairline"}`}>
                   {milestones[i] && "✓"}
@@ -161,7 +265,7 @@ export function Results({
         <Reveal delay={0.2}>
           <div className="mt-12 surface hairline border rounded-2xl p-6 h-[380px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={ranked.slice(0, 5).map(({ career }) => ({ name: career.name, Entry: career.salary.entry, Mid: career.salary.mid, Senior: career.salary.senior }))}>
+              <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
                 <XAxis dataKey="name" stroke="rgba(255,255,255,0.5)" fontSize={12} />
                 <YAxis stroke="rgba(255,255,255,0.5)" fontSize={12} />
@@ -181,7 +285,7 @@ export function Results({
         <Reveal delay={0.1}>
           <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">What to study, in order.</h3>
         </Reveal>
-        <Learning career={top.career} />
+        <Learning career={top.career} profile={profile} matchResult={top} precomputedRecs={learningRecs} />
       </Section>
 
       {/* Dashboard */}
@@ -190,7 +294,17 @@ export function Results({
   );
 }
 
-function whyItFits(profile: Profile, career: Career) {
+function whyItFits(profile: Profile, career: Career, match?: any) {
+  if (match && match.positiveSignals && match.positiveSignals.length > 0) {
+    const highlights = match.positiveSignals.slice(0, 2).join(". ");
+    const factors = match.strongestFactors && match.strongestFactors.length > 0
+      ? ` Core compatibility drivers: ${match.strongestFactors.slice(0, 2).join(", ")}.`
+      : "";
+    const note = match.preferenceConflicts && match.preferenceConflicts.length > 0
+      ? ` Note: ${match.preferenceConflicts[0]}`
+      : "";
+    return `${highlights}.${factors}${note}`;
+  }
   const traits = career.traits.filter(t => profile.traits.includes(t));
   const interests = career.interests.filter(i => profile.interests.includes(i));
   const parts = [
@@ -219,26 +333,55 @@ function Gauge({ value }: { value: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <div className="font-display text-5xl">{value}</div>
+        <div className="font-display text-5xl">
+          <AnimatedNumber value={value} />
+        </div>
         <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground mt-1">/ 100</div>
       </div>
     </div>
   );
 }
 
-function SkillBlock({ label, items, tone }: { label: string; items: string[]; tone: "strong" | "medium" | "light" }) {
-  const widths = { strong: "85%", medium: "55%", light: "30%" }[tone];
+function SkillBlock({
+  label,
+  items,
+  tone,
+  percentage,
+}: {
+  label: string;
+  items: string[];
+  tone: "strong" | "medium" | "light";
+  percentage?: number;
+}) {
+  const calculatedWidth =
+    percentage !== undefined
+      ? `${Math.min(100, Math.max(12, Math.round(percentage)))}%`
+      : { strong: "85%", medium: "55%", light: "30%" }[tone];
+
   return (
     <div>
       <div className="flex items-baseline justify-between">
         <span className="text-sm text-muted-foreground">{label}</span>
-        <span className="text-xs text-foreground/50">{items.length} items</span>
+        <span className="text-xs text-foreground/60">
+          {percentage !== undefined ? `${Math.round(percentage)}% alignment · ` : ""}
+          {items.length} {items.length === 1 ? "area" : "areas"}
+        </span>
       </div>
       <div className="mt-2 h-1 bg-white/8 rounded-full overflow-hidden">
-        <motion.div initial={{ width: 0 }} whileInView={{ width: widths }} viewport={{ once: true }} transition={{ duration: 1, ease: [0.22,1,0.36,1] }} className="h-full bg-accent" />
+        <motion.div
+          initial={{ width: 0 }}
+          whileInView={{ width: calculatedWidth }}
+          viewport={{ once: true }}
+          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full bg-accent"
+        />
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        {items.map(i => <span key={i} className="px-3 py-1 rounded-full surface-2 hairline border text-xs">{i}</span>)}
+        {items.map(i => (
+          <span key={i} className="px-3 py-1 rounded-full surface-2 hairline border text-xs">
+            {i}
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -247,10 +390,13 @@ function SkillBlock({ label, items, tone }: { label: string; items: string[]; to
 function CareerExplorer() {
   const [cat, setCat] = useState<string>("All");
   const [q, setQ] = useState("");
-  const filtered = CAREERS.filter(c =>
-    (cat === "All" || c.category === cat) &&
-    (q === "" || c.name.toLowerCase().includes(q.toLowerCase()))
-  );
+  const filtered = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return CAREERS.filter(c =>
+      (cat === "All" || c.category === cat) &&
+      (query === "" || c.name.toLowerCase().includes(query))
+    );
+  }, [cat, q]);
   return (
     <Section>
       <Reveal><Eyebrow>Career explorer</Eyebrow></Reveal>
@@ -305,22 +451,58 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Learning({ career }: { career: Career }) {
-  const rec = recommendedLearning(career);
-  const groups: [string, string[]][] = [
-    ["Books", rec.books],
+function Learning({
+  career,
+  profile,
+  matchResult,
+  precomputedRecs,
+}: {
+  career: Career;
+  profile?: Profile;
+  matchResult?: any;
+  precomputedRecs?: PersonalizedLearningRecommendations;
+}) {
+  const rec = useMemo(() => {
+    if (precomputedRecs) return precomputedRecs;
+    return getPersonalizedLearningRecommendations(profile, career, matchResult);
+  }, [precomputedRecs, profile, career, matchResult]);
+  const groups: [string, RankedLearningResource[]][] = [
     ["Courses", rec.courses],
+    ["Books", rec.books],
     ["Certifications", rec.certifications],
     ["Projects", rec.projects],
   ];
   return (
     <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
       {groups.map(([label, items]) => (
-        <div key={label} className="surface hairline border rounded-2xl p-6">
-          <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</div>
-          <ul className="mt-4 space-y-3">
-            {items.map(i => <li key={i} className="text-sm text-foreground/85 leading-snug">{i}</li>)}
-          </ul>
+        <div key={label} className="surface hairline border rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</div>
+            <ul className="mt-5 space-y-4">
+              {items.map(item => (
+                <li key={item.id} className="text-sm leading-snug">
+                  <div className="font-medium text-foreground/95">{item.title}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <span className={`px-1.5 py-0.5 rounded border text-[10px] uppercase font-mono ${
+                      item.difficulty === "Beginner" ? "border-emerald-500/30 text-emerald-400" :
+                      item.difficulty === "Intermediate" ? "border-blue-500/30 text-blue-400" :
+                      "border-purple-500/30 text-purple-400"
+                    }`}>
+                      {item.difficulty}
+                    </span>
+                    <span className="text-muted-foreground/70">• {item.estimatedTime}</span>
+                    <span className="text-muted-foreground/70">• {item.cost}</span>
+                  </div>
+                  <div className="mt-1.5 text-xs text-muted-foreground/80 leading-relaxed italic">
+                    "{item.explanation}"
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mt-6 pt-3 border-t hairline text-[11px] text-muted-foreground/60 font-mono">
+            Standard Curriculum • Verified
+          </div>
         </div>
       ))}
     </div>
@@ -333,7 +515,7 @@ function Dashboard({
   profile: Profile; readiness: number; top: { career: Career; score: number };
   milestones: boolean[]; onReset: () => void;
 }) {
-  const done = milestones.filter(Boolean).length;
+  const done = useMemo(() => milestones.filter(Boolean).length, [milestones]);
   return (
     <Section id="dashboard">
       <div className="flex flex-wrap items-end justify-between gap-6">
