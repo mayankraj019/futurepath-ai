@@ -30,8 +30,7 @@ export function Hero({ onStart, onExplore }: { onStart: () => void; onExplore: (
           transition={{ duration: 1, delay: 0.15, ease: [0.22,1,0.36,1] }}
           className="mt-8 text-balance text-5xl md:text-7xl lg:text-[88px] font-semibold leading-[1.02] tracking-tight"
         >
-          Discover the future<br />
-          <span className="gradient-text">that's right for you.</span>
+          <span className="gradient-text">The future that's right for you.</span>
         </motion.h1>
 
         <motion.p

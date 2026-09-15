@@ -11,7 +11,7 @@ import { useLocalStorage } from "@/lib/futurepath/storage";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "FuturePath AI — Discover the future that's right for you" },
+      { title: "FuturePath AI" },
       { name: "description", content: "Find career paths, opportunities, and personalized growth plans tailored to your unique strengths, interests, and ambitions." },
       { property: "og:title", content: "FuturePath AI" },
       { property: "og:description", content: "Discover the future that's right for you." },

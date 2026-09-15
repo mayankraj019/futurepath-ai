@@ -1,4 +1,4 @@
-# FuturePath AI — Discover the Future That's Right for You
+# FuturePath AI
 
 FuturePath AI is a modern, responsive web application designed to help students, switchers, and dreamers discover personalized career paths, assess their future readiness, and construct tailored growth roadmaps. The application analyzes user profiles—interests, traits, goals, work preferences, and education—and matches them to careers with curated stats (growth, demand, and salary outlook) and learning resources.
 
