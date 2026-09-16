@@ -185,15 +185,6 @@ export function CosmicBackground() {
         }}
       />
 
-      {/* Faint horizon line */}
-      <div
-        className="absolute bottom-[18%] left-0 right-0 h-px"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, rgba(160,180,255,0.12) 40%, rgba(200,180,255,0.18) 70%, transparent 100%)",
-          filter: "blur(1px)",
-        }}
-      />
 
       {/* Vignette */}
       <div

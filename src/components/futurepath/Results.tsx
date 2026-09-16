@@ -99,15 +99,15 @@ export function Results({
         <Reveal><Eyebrow>Your top match</Eyebrow></Reveal>
         <div className="mt-10 grid lg:grid-cols-[1fr_auto] gap-12 items-end">
           <Reveal delay={0.1}>
-            <h2 className="text-6xl md:text-8xl font-semibold tracking-tight leading-[0.95]">
+            <h2 className="text-6xl md:text-8xl font-semibold tracking-tight leading-[0.95] cursor-default hover:text-white transition-colors duration-300">
               {top.career.name}
             </h2>
-            <p className="mt-6 max-w-2xl text-xl text-muted-foreground leading-relaxed">
+            <p className="mt-6 max-w-2xl text-xl text-muted-foreground leading-relaxed hover:text-foreground/90 transition-colors duration-300 cursor-default">
               {top.career.description}
             </p>
           </Reveal>
           <Reveal delay={0.2}>
-            <div className="surface-2 hairline border rounded-3xl p-8 min-w-[240px] glow-ring">
+            <div className="surface-2 hairline border rounded-3xl p-8 min-w-[240px] glow-ring interactive-card cursor-default">
               <div className="flex items-center justify-between">
                 <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Match score</div>
                 <span className="text-[10px] uppercase px-2 py-0.5 rounded-full border border-white/10 text-muted-foreground tracking-wider">{top.confidence} Confidence</span>
@@ -119,7 +119,7 @@ export function Results({
         </div>
 
         <Reveal delay={0.3}>
-          <div className="mt-12 surface hairline border rounded-2xl p-8 max-w-3xl">
+          <div className="mt-12 surface hairline border rounded-2xl p-8 max-w-3xl interactive-card cursor-default">
             <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Why this fits you</div>
             <p className="mt-4 text-foreground/85 leading-relaxed">
               {whyItFits(profile, top.career, top)}
@@ -131,12 +131,12 @@ export function Results({
         <Reveal delay={0.4}>
           <div className="mt-20 grid md:grid-cols-3 gap-4">
             {ranked.slice(1, 4).map(({ career, score }) => (
-              <div key={career.name} className="surface hairline border rounded-2xl p-6 hover:border-foreground/30 transition-colors">
+              <div key={career.name} className="surface hairline border rounded-2xl p-6 interactive-card group cursor-default">
                 <div className="flex items-start justify-between">
-                  <h3 className="font-display text-xl">{career.name}</h3>
-                  <span className="text-sm text-muted-foreground">{score}%</span>
+                  <h3 className="font-display text-xl group-hover:text-white group-hover:translate-x-1 transition-all duration-200">{career.name}</h3>
+                  <span className="text-sm text-muted-foreground group-hover:text-accent transition-colors duration-200">{score}%</span>
                 </div>
-                <p className="mt-3 text-sm text-muted-foreground line-clamp-2">{career.description}</p>
+                <p className="mt-3 text-sm text-muted-foreground line-clamp-2 group-hover:text-foreground/90 transition-colors duration-200">{career.description}</p>
                 <div className="mt-4 text-xs text-foreground/60">{career.category} · {career.demand}</div>
               </div>
             ))}
@@ -258,8 +258,10 @@ export function Results({
                   setMilestones(next);
                 }}
                 aria-pressed={milestones[i]}
-                className={`w-full text-left grid grid-cols-[80px_1fr_auto] items-center gap-6 p-6 rounded-2xl border transition-all ${
-                  milestones[i] ? "surface-2 border-accent/40" : "surface hairline hover:border-foreground/30"
+                className={`w-full text-left grid grid-cols-[80px_1fr_auto] items-center gap-6 p-6 rounded-2xl border transition-all duration-300 cursor-pointer ${
+                  milestones[i]
+                    ? "surface-2 border-accent/60 shadow-[0_0_24px_rgba(138,180,255,0.2)]"
+                    : "surface hairline hover:border-accent/40 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50"
                 }`}
               >
                 <div className="font-display text-xl text-muted-foreground">{p.phase}</div>
@@ -287,7 +289,7 @@ export function Results({
                     </div>
                   )}
                 </div>
-                <div className={`size-8 rounded-full border flex items-center justify-center ${milestones[i] ? "bg-accent border-accent text-accent-foreground" : "hairline"}`}>
+                <div className={`size-8 rounded-full border flex items-center justify-center transition-all duration-300 ${milestones[i] ? "bg-accent border-accent text-accent-foreground scale-110 shadow-[0_0_12px_rgba(138,180,255,0.6)]" : "hairline hover:border-accent/50"}`}>
                   {milestones[i] && "✓"}
                 </div>
               </button>

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { Hero } from "@/components/futurepath/Hero";
 import { Logo } from "@/components/futurepath/Logo";
 import { Storytelling } from "@/components/futurepath/Storytelling";
@@ -119,21 +120,26 @@ function Nav({ onDashboard }: { onDashboard: () => void }) {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-          <button onClick={() => go("story")} className="hover:text-foreground transition-colors">
+          <button onClick={() => go("story")} className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer">
             Why
           </button>
-          <button onClick={() => go("assessment")} className="hover:text-foreground transition-colors">
+          <button onClick={() => go("assessment")} className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer">
             Assessment
           </button>
-          <button onClick={onDashboard} className="hover:text-foreground transition-colors">
+          <button onClick={onDashboard} className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer">
             Dashboard
           </button>
-          <button
+          <motion.button
+            whileHover={{ scale: 1.05, y: -1 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 450, damping: 22 }}
             onClick={() => go("assessment")}
-            className="rounded-full bg-white/10 hover:bg-white/20 text-foreground px-4 py-1.5 text-xs font-semibold border border-white/15 transition-all hover:scale-[1.03] active:scale-95"
+            className="group relative rounded-full bg-white/10 hover:bg-white/20 text-foreground px-4 py-1.5 text-xs font-semibold border border-white/15 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(138,180,255,0.35)] cursor-pointer overflow-hidden"
           >
-            Start Assessment →
-          </button>
+            <span className="relative z-10 flex items-center gap-1">
+              Start Assessment <span className="group-hover:translate-x-1 transition-transform duration-200">→</span>
+            </span>
+          </motion.button>
         </nav>
 
         {/* Mobile menu button */}

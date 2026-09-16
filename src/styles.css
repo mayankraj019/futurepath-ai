@@ -97,6 +97,23 @@
   box-shadow: 0 0 0 1px oklch(1 0 0 / 0.06), 0 30px 80px -20px oklch(0.78 0.09 250 / 0.35);
 }
 
+@utility hover-text-glow {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover {
+    color: oklch(0.985 0 0);
+    text-shadow: 0 0 28px oklch(0.78 0.09 250 / 0.45);
+  }
+}
+
+@utility interactive-card {
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover {
+    transform: translateY(-5px);
+    border-color: oklch(0.78 0.09 250 / 0.45);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), 0 0 30px -10px oklch(0.78 0.09 250 / 0.3);
+  }
+}
+
 @media print {
   .no-print { display: none !important; }
 }
