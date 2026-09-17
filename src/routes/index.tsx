@@ -122,15 +122,7 @@ function Index() {
 
   return (
     <main>
-      <Nav
-        onDashboard={() => {
-          if (completed) {
-            document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth" });
-          } else {
-            document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" });
-          }
-        }}
-      />
+      <Nav />
       <Hero
         onStart={() =>
           document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })
@@ -164,7 +156,7 @@ function Index() {
   );
 }
 
-function Nav({ onDashboard }: { onDashboard: () => void }) {
+function Nav() {
   const { user, authenticated, signOut } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -217,12 +209,6 @@ function Nav({ onDashboard }: { onDashboard: () => void }) {
             className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer"
           >
             Assessment
-          </button>
-          <button
-            onClick={onDashboard}
-            className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer"
-          >
-            Dashboard
           </button>
 
           {authenticated ? (
@@ -312,15 +298,6 @@ function Nav({ onDashboard }: { onDashboard: () => void }) {
             className="block w-full text-left py-2 text-muted-foreground hover:text-foreground"
           >
             Assessment
-          </button>
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onDashboard();
-            }}
-            className="block w-full text-left py-2 text-muted-foreground hover:text-foreground"
-          >
-            Dashboard
           </button>
 
           {authenticated ? (
