@@ -1,7 +1,15 @@
 import { motion } from "framer-motion";
 import { type ReactNode } from "react";
 
-export function Section({ id, children, className = "" }: { id?: string; children: ReactNode; className?: string }) {
+export function Section({
+  id,
+  children,
+  className = "",
+}: {
+  id?: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section id={id} className={`relative py-24 md:py-32 ${className}`}>
       <div className="container-x">{children}</div>

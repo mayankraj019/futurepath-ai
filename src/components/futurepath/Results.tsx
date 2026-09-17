@@ -1,13 +1,17 @@
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
-  Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from "recharts";
-import {
-  CAREERS, CATEGORIES, type Career, type Profile,
-  rankCareers, ROADMAP,
-  generatePersonalizedRoadmap, getPersonalizedLearningRecommendations,
-  type RankedLearningResource, type PersonalizedLearningRecommendations,
+  CAREERS,
+  CATEGORIES,
+  type Career,
+  type Profile,
+  rankCareers,
+  ROADMAP,
+  generatePersonalizedRoadmap,
+  getPersonalizedLearningRecommendations,
+  type RankedLearningResource,
+  type PersonalizedLearningRecommendations,
 } from "@/lib/futurepath/data";
 import { Button, Eyebrow, Reveal, Section } from "./primitives";
 
@@ -35,7 +39,10 @@ function AnimatedNumber({ value, duration = 1200 }: { value: number; duration?: 
 }
 
 export function Results({
-  profile, milestones, setMilestones, onReset,
+  profile,
+  milestones,
+  setMilestones,
+  onReset,
 }: {
   profile: Profile;
   milestones: boolean[];
@@ -65,22 +72,13 @@ export function Results({
   const roadmap = useMemo(() => {
     if (!top) return ROADMAP;
     return generatePersonalizedRoadmap(profile, top.career, top);
-  }, [
-    profile,
-    top?.career.id,
-    top?.careerFit,
-    top?.readiness,
-  ]);
+  }, [profile, top?.career.id, top?.careerFit, top?.readiness]);
 
   // Step 5: Memoized learning resource recommendations
   const learningRecs = useMemo(() => {
     if (!top) return undefined;
     return getPersonalizedLearningRecommendations(profile, top.career, top);
-  }, [
-    profile,
-    top?.career.id,
-    top?.readiness,
-  ]);
+  }, [profile, top?.career.id, top?.readiness]);
 
   // Step 6: Memoized chart salary data
   const chartData = useMemo(() => {
@@ -96,7 +94,9 @@ export function Results({
     <div id="results">
       {/* Top match reveal */}
       <Section>
-        <Reveal><Eyebrow>Your top match</Eyebrow></Reveal>
+        <Reveal>
+          <Eyebrow>Your top match</Eyebrow>
+        </Reveal>
         <div className="mt-10 grid lg:grid-cols-[1fr_auto] gap-12 items-end">
           <Reveal delay={0.1}>
             <h2 className="text-6xl md:text-8xl font-semibold tracking-tight leading-[0.95] cursor-default hover:text-white transition-colors duration-300">
@@ -109,18 +109,29 @@ export function Results({
           <Reveal delay={0.2}>
             <div className="surface-2 hairline border rounded-3xl p-8 min-w-[240px] glow-ring interactive-card cursor-default">
               <div className="flex items-center justify-between">
-                <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Match score</div>
-                <span className="text-[10px] uppercase px-2 py-0.5 rounded-full border border-white/10 text-muted-foreground tracking-wider">{top.confidence} Confidence</span>
+                <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                  Match score
+                </div>
+                <span className="text-[10px] uppercase px-2 py-0.5 rounded-full border border-white/10 text-muted-foreground tracking-wider">
+                  {top.confidence} Confidence
+                </span>
               </div>
-              <div className="mt-3 font-display text-7xl"><AnimatedNumber value={top.score} /><span className="text-3xl text-muted-foreground">%</span></div>
-              <div className="mt-4 text-sm text-muted-foreground">{top.career.demand} demand · Growth {top.career.growth}</div>
+              <div className="mt-3 font-display text-7xl">
+                <AnimatedNumber value={top.score} />
+                <span className="text-3xl text-muted-foreground">%</span>
+              </div>
+              <div className="mt-4 text-sm text-muted-foreground">
+                {top.career.demand} demand · Growth {top.career.growth}
+              </div>
             </div>
           </Reveal>
         </div>
 
         <Reveal delay={0.3}>
           <div className="mt-12 surface hairline border rounded-2xl p-8 max-w-3xl interactive-card cursor-default">
-            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Why this fits you</div>
+            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              Why this fits you
+            </div>
             <p className="mt-4 text-foreground/85 leading-relaxed">
               {whyItFits(profile, top.career, top)}
             </p>
@@ -131,13 +142,24 @@ export function Results({
         <Reveal delay={0.4}>
           <div className="mt-20 grid md:grid-cols-3 gap-4">
             {ranked.slice(1, 4).map(({ career, score }) => (
-              <div key={career.name} className="surface hairline border rounded-2xl p-6 interactive-card group cursor-default">
+              <div
+                key={career.name}
+                className="surface hairline border rounded-2xl p-6 interactive-card group cursor-default"
+              >
                 <div className="flex items-start justify-between">
-                  <h3 className="font-display text-xl group-hover:text-white group-hover:translate-x-1 transition-all duration-200">{career.name}</h3>
-                  <span className="text-sm text-muted-foreground group-hover:text-accent transition-colors duration-200">{score}%</span>
+                  <h3 className="font-display text-xl group-hover:text-white group-hover:translate-x-1 transition-all duration-200">
+                    {career.name}
+                  </h3>
+                  <span className="text-sm text-muted-foreground group-hover:text-accent transition-colors duration-200">
+                    {score}%
+                  </span>
                 </div>
-                <p className="mt-3 text-sm text-muted-foreground line-clamp-2 group-hover:text-foreground/90 transition-colors duration-200">{career.description}</p>
-                <div className="mt-4 text-xs text-foreground/60">{career.category} · {career.demand}</div>
+                <p className="mt-3 text-sm text-muted-foreground line-clamp-2 group-hover:text-foreground/90 transition-colors duration-200">
+                  {career.description}
+                </p>
+                <div className="mt-4 text-xs text-foreground/60">
+                  {career.category} · {career.demand}
+                </div>
               </div>
             ))}
           </div>
@@ -149,18 +171,24 @@ export function Results({
         <div className="grid lg:grid-cols-2 gap-12">
           <Reveal>
             <Eyebrow>Future readiness</Eyebrow>
-            <h3 className="mt-6 text-3xl md:text-4xl font-semibold tracking-tight">How prepared you are for what's next.</h3>
+            <h3 className="mt-6 text-3xl md:text-4xl font-semibold tracking-tight">
+              How prepared you are for what's next.
+            </h3>
             <div className="mt-10 flex items-end gap-8">
               <Gauge value={readiness} />
               <div>
-                <div className="text-sm text-muted-foreground">Based on your skills, adaptability, learning mindset, and career alignment.</div>
+                <div className="text-sm text-muted-foreground">
+                  Based on your skills, adaptability, learning mindset, and career alignment.
+                </div>
               </div>
             </div>
 
             {top.realWorldPrediction && (
               <div className="mt-8 surface hairline border rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Real-World Career Prediction</span>
+                  <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                    Real-World Career Prediction
+                  </span>
                   <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full border border-accent/30 text-accent font-medium">
                     2026–2035 Market Model
                   </span>
@@ -171,7 +199,9 @@ export function Results({
                     <div className="mt-1 font-display text-2xl text-foreground">
                       <AnimatedNumber value={top.realWorldPrediction.transitionFeasibility} />%
                     </div>
-                    <div className="text-[10px] text-accent mt-0.5">{top.realWorldPrediction.feasibilityTier}</div>
+                    <div className="text-[10px] text-accent mt-0.5">
+                      {top.realWorldPrediction.feasibilityTier}
+                    </div>
                   </div>
                   <div className="surface-2 hairline border rounded-xl p-3">
                     <div className="text-[11px] text-muted-foreground">Estimated Runway</div>
@@ -185,14 +215,18 @@ export function Results({
                     <div className="mt-1 font-display text-2xl text-foreground">
                       {top.realWorldPrediction.aiResilienceScore}%
                     </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">{top.realWorldPrediction.aiResilienceTier}</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                      {top.realWorldPrediction.aiResilienceTier}
+                    </div>
                   </div>
                   <div className="surface-2 hairline border rounded-xl p-3">
                     <div className="text-[11px] text-muted-foreground">Market Competition</div>
                     <div className="mt-1 font-medium text-sm text-foreground truncate">
                       {top.realWorldPrediction.competitionDensity}
                     </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">{top.realWorldPrediction.marketDemandGrowthRate}</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                      {top.realWorldPrediction.marketDemandGrowthRate}
+                    </div>
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed pt-1 border-t hairline">
@@ -203,16 +237,18 @@ export function Results({
           </Reveal>
           <Reveal delay={0.1}>
             <Eyebrow>Skill gap</Eyebrow>
-            <h3 className="mt-6 text-3xl md:text-4xl font-semibold tracking-tight">Where to focus next.</h3>
+            <h3 className="mt-6 text-3xl md:text-4xl font-semibold tracking-tight">
+              Where to focus next.
+            </h3>
             <div className="mt-8 space-y-5">
               <SkillBlock
                 label="Demonstrated strengths"
                 items={
                   top.strengthsList && top.strengthsList.length > 0
-                    ? top.strengthsList.map(s => s.name)
+                    ? top.strengthsList.map((s) => s.name)
                     : profile.traits.slice(0, 4).length
-                    ? profile.traits.slice(0, 4)
-                    : ["Analytical Mindset", "Problem Solving"]
+                      ? profile.traits.slice(0, 4)
+                      : ["Analytical Mindset", "Problem Solving"]
                 }
                 tone="strong"
                 percentage={top.readinessResult?.readinessDimensions.domainAlignment ?? 80}
@@ -230,12 +266,21 @@ export function Results({
               <SkillBlock
                 label="Advanced roadmap skills"
                 items={
-                  top.skillGaps.filter(s => !(top.criticalGaps || []).slice(0, 3).includes(s)).slice(0, 3).length > 0
-                    ? top.skillGaps.filter(s => !(top.criticalGaps || []).slice(0, 3).includes(s)).slice(0, 3)
+                  top.skillGaps
+                    .filter((s) => !(top.criticalGaps || []).slice(0, 3).includes(s))
+                    .slice(0, 3).length > 0
+                    ? top.skillGaps
+                        .filter((s) => !(top.criticalGaps || []).slice(0, 3).includes(s))
+                        .slice(0, 3)
                     : top.career.skills.slice(2)
                 }
                 tone="light"
-                percentage={Math.max(15, Math.round((top.readinessResult?.readinessDimensions.portfolioProofReadiness ?? 30)))}
+                percentage={Math.max(
+                  15,
+                  Math.round(
+                    top.readinessResult?.readinessDimensions.portfolioProofReadiness ?? 30,
+                  ),
+                )}
               />
             </div>
           </Reveal>
@@ -244,9 +289,13 @@ export function Results({
 
       {/* Roadmap */}
       <Section>
-        <Reveal><Eyebrow>Your roadmap</Eyebrow></Reveal>
+        <Reveal>
+          <Eyebrow>Your roadmap</Eyebrow>
+        </Reveal>
         <Reveal delay={0.1}>
-          <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">Six phases. One direction.</h3>
+          <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">
+            Six phases. One direction.
+          </h3>
         </Reveal>
         <div className="mt-16 space-y-4">
           {(roadmap || ROADMAP).map((p, i) => (
@@ -282,14 +331,24 @@ export function Results({
                   <div className="mt-1.5 text-sm text-muted-foreground">{p.desc}</div>
                   {p.reason && (
                     <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground/80 font-mono">
-                      <span><strong className="font-sans text-foreground/90 font-medium">Why:</strong> {p.reason}</span>
+                      <span>
+                        <strong className="font-sans text-foreground/90 font-medium">Why:</strong>{" "}
+                        {p.reason}
+                      </span>
                       {p.estimatedEffort && (
-                        <span><strong className="font-sans text-foreground/90 font-medium">Effort:</strong> {p.estimatedEffort}</span>
+                        <span>
+                          <strong className="font-sans text-foreground/90 font-medium">
+                            Effort:
+                          </strong>{" "}
+                          {p.estimatedEffort}
+                        </span>
                       )}
                     </div>
                   )}
                 </div>
-                <div className={`size-8 rounded-full border flex items-center justify-center transition-all duration-300 ${milestones[i] ? "bg-accent border-accent text-accent-foreground scale-110 shadow-[0_0_12px_rgba(138,180,255,0.6)]" : "hairline hover:border-accent/50"}`}>
+                <div
+                  className={`size-8 rounded-full border flex items-center justify-center transition-all duration-300 ${milestones[i] ? "bg-accent border-accent text-accent-foreground scale-110 shadow-[0_0_12px_rgba(138,180,255,0.6)]" : "hairline hover:border-accent/50"}`}
+                >
                   {milestones[i] && "✓"}
                 </div>
               </button>
@@ -303,10 +362,17 @@ export function Results({
 
       {/* Salary insights */}
       <Section>
-        <Reveal><Eyebrow>Salary insights</Eyebrow></Reveal>
+        <Reveal>
+          <Eyebrow>Salary insights</Eyebrow>
+        </Reveal>
         <Reveal delay={0.1}>
-          <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">What earning looks like.</h3>
-          <p className="mt-4 text-muted-foreground max-w-2xl">Indicative annual ranges in USD (thousands) across experience levels for your top matches.</p>
+          <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">
+            What earning looks like.
+          </h3>
+          <p className="mt-4 text-muted-foreground max-w-2xl">
+            Indicative annual ranges in USD (thousands) across experience levels for your top
+            matches.
+          </p>
         </Reveal>
         <Reveal delay={0.2}>
           <div className="mt-12 surface hairline border rounded-2xl p-6 h-[380px]">
@@ -315,10 +381,16 @@ export function Results({
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
                 <XAxis dataKey="name" stroke="rgba(255,255,255,0.5)" fontSize={12} />
                 <YAxis stroke="rgba(255,255,255,0.5)" fontSize={12} />
-                <Tooltip contentStyle={{ background: "#111", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12 }} />
-                <Bar dataKey="Entry" fill="rgba(255,255,255,0.4)" radius={[6,6,0,0]} />
-                <Bar dataKey="Mid" fill="rgba(255,255,255,0.7)" radius={[6,6,0,0]} />
-                <Bar dataKey="Senior" fill="#8AB4FF" radius={[6,6,0,0]} />
+                <Tooltip
+                  contentStyle={{
+                    background: "#111",
+                    border: "1px solid rgba(255,255,255,0.1)",
+                    borderRadius: 12,
+                  }}
+                />
+                <Bar dataKey="Entry" fill="rgba(255,255,255,0.4)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Mid" fill="rgba(255,255,255,0.7)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Senior" fill="#8AB4FF" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -327,15 +399,30 @@ export function Results({
 
       {/* Learning */}
       <Section>
-        <Reveal><Eyebrow>Recommended learning</Eyebrow></Reveal>
-        <Reveal delay={0.1}>
-          <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">What to study, in order.</h3>
+        <Reveal>
+          <Eyebrow>Recommended learning</Eyebrow>
         </Reveal>
-        <Learning career={top.career} profile={profile} matchResult={top} precomputedRecs={learningRecs} />
+        <Reveal delay={0.1}>
+          <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">
+            What to study, in order.
+          </h3>
+        </Reveal>
+        <Learning
+          career={top.career}
+          profile={profile}
+          matchResult={top}
+          precomputedRecs={learningRecs}
+        />
       </Section>
 
       {/* Dashboard */}
-      <Dashboard profile={profile} readiness={readiness} top={top} milestones={milestones} onReset={onReset} />
+      <Dashboard
+        profile={profile}
+        readiness={readiness}
+        top={top}
+        milestones={milestones}
+        onReset={onReset}
+      />
     </div>
   );
 }
@@ -343,18 +430,22 @@ export function Results({
 function whyItFits(profile: Profile, career: Career, match?: any) {
   if (match && match.positiveSignals && match.positiveSignals.length > 0) {
     const highlights = match.positiveSignals.slice(0, 2).join(". ");
-    const factors = match.strongestFactors && match.strongestFactors.length > 0
-      ? ` Core compatibility drivers: ${match.strongestFactors.slice(0, 2).join(", ")}.`
-      : "";
-    const note = match.preferenceConflicts && match.preferenceConflicts.length > 0
-      ? ` Note: ${match.preferenceConflicts[0]}`
-      : "";
+    const factors =
+      match.strongestFactors && match.strongestFactors.length > 0
+        ? ` Core compatibility drivers: ${match.strongestFactors.slice(0, 2).join(", ")}.`
+        : "";
+    const note =
+      match.preferenceConflicts && match.preferenceConflicts.length > 0
+        ? ` Note: ${match.preferenceConflicts[0]}`
+        : "";
     return `${highlights}.${factors}${note}`;
   }
-  const traits = career.traits.filter(t => profile.traits.includes(t));
-  const interests = career.interests.filter(i => profile.interests.includes(i));
+  const traits = career.traits.filter((t) => profile.traits.includes(t));
+  const interests = career.interests.filter((i) => profile.interests.includes(i));
   const parts = [
-    traits.length ? `Your strengths in ${traits.slice(0, 2).join(" and ")} align with the core demands of this role.` : "",
+    traits.length
+      ? `Your strengths in ${traits.slice(0, 2).join(" and ")} align with the core demands of this role.`
+      : "",
     interests.length ? `Your interest in ${interests[0]} is a natural on-ramp.` : "",
     profile.goals.length ? `It maps to your goal of ${profile.goals[0].toLowerCase()}.` : "",
     `Future outlook is ${career.outlook.toLowerCase()}`,
@@ -369,13 +460,26 @@ function Gauge({ value }: { value: number }) {
   return (
     <div className="relative size-[200px]">
       <svg viewBox="0 0 200 200" className="-rotate-90">
-        <circle cx="100" cy="100" r={radius} stroke="rgba(255,255,255,0.08)" strokeWidth="10" fill="none" />
+        <circle
+          cx="100"
+          cy="100"
+          r={radius}
+          stroke="rgba(255,255,255,0.08)"
+          strokeWidth="10"
+          fill="none"
+        />
         <motion.circle
-          cx="100" cy="100" r={radius} stroke="#8AB4FF" strokeWidth="10" fill="none" strokeLinecap="round"
+          cx="100"
+          cy="100"
+          r={radius}
+          stroke="#8AB4FF"
+          strokeWidth="10"
+          fill="none"
+          strokeLinecap="round"
           strokeDasharray={c}
           initial={{ strokeDashoffset: c }}
           animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 1.4, ease: [0.22,1,0.36,1] }}
+          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -423,7 +527,7 @@ function SkillBlock({
         />
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        {items.map(i => (
+        {items.map((i) => (
           <span key={i} className="px-3 py-1 rounded-full surface-2 hairline border text-xs">
             {i}
           </span>
@@ -438,41 +542,53 @@ function CareerExplorer() {
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return CAREERS.filter(c =>
-      (cat === "All" || c.category === cat) &&
-      (query === "" || c.name.toLowerCase().includes(query))
+    return CAREERS.filter(
+      (c) =>
+        (cat === "All" || c.category === cat) &&
+        (query === "" || c.name.toLowerCase().includes(query)),
     );
   }, [cat, q]);
   return (
     <Section>
-      <Reveal><Eyebrow>Career explorer</Eyebrow></Reveal>
+      <Reveal>
+        <Eyebrow>Career explorer</Eyebrow>
+      </Reveal>
       <Reveal delay={0.1}>
-        <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">Browse the universe.</h3>
+        <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">
+          Browse the universe.
+        </h3>
       </Reveal>
 
       <div className="mt-12 flex flex-col md:flex-row gap-4 md:items-center justify-between">
         <input
           value={q}
-          onChange={e => setQ(e.target.value)}
+          onChange={(e) => setQ(e.target.value)}
           placeholder="Search careers…"
           aria-label="Search careers"
           className="surface-2 hairline border rounded-full px-5 py-3 w-full md:w-80 text-sm focus:outline-none focus:border-accent"
         />
         <div className="flex flex-wrap gap-2">
-          {["All", ...CATEGORIES].map(c => (
+          {["All", ...CATEGORIES].map((c) => (
             <button
               key={c}
               onClick={() => setCat(c)}
               className={`px-3 py-1.5 rounded-full text-xs border transition ${cat === c ? "bg-foreground text-background border-foreground" : "hairline text-muted-foreground hover:text-foreground"}`}
-            >{c}</button>
+            >
+              {c}
+            </button>
           ))}
         </div>
       </div>
 
       <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map(c => (
-          <div key={c.name} className="surface hairline border rounded-2xl p-6 hover:border-foreground/30 transition-colors">
-            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.category}</div>
+        {filtered.map((c) => (
+          <div
+            key={c.name}
+            className="surface hairline border rounded-2xl p-6 hover:border-foreground/30 transition-colors"
+          >
+            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              {c.category}
+            </div>
             <h4 className="mt-3 font-display text-xl">{c.name}</h4>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{c.description}</p>
             <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
@@ -521,19 +637,26 @@ function Learning({
   return (
     <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
       {groups.map(([label, items]) => (
-        <div key={label} className="surface hairline border rounded-2xl p-6 flex flex-col justify-between">
+        <div
+          key={label}
+          className="surface hairline border rounded-2xl p-6 flex flex-col justify-between"
+        >
           <div>
             <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</div>
             <ul className="mt-5 space-y-4">
-              {items.map(item => (
+              {items.map((item) => (
                 <li key={item.id} className="text-sm leading-snug">
                   <div className="font-medium text-foreground/95">{item.title}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <span className={`px-1.5 py-0.5 rounded border text-[10px] uppercase font-mono ${
-                      item.difficulty === "Beginner" ? "border-emerald-500/30 text-emerald-400" :
-                      item.difficulty === "Intermediate" ? "border-blue-500/30 text-blue-400" :
-                      "border-purple-500/30 text-purple-400"
-                    }`}>
+                    <span
+                      className={`px-1.5 py-0.5 rounded border text-[10px] uppercase font-mono ${
+                        item.difficulty === "Beginner"
+                          ? "border-emerald-500/30 text-emerald-400"
+                          : item.difficulty === "Intermediate"
+                            ? "border-blue-500/30 text-blue-400"
+                            : "border-purple-500/30 text-purple-400"
+                      }`}
+                    >
                       {item.difficulty}
                     </span>
                     <span className="text-muted-foreground/70">• {item.estimatedTime}</span>
@@ -556,10 +679,17 @@ function Learning({
 }
 
 function Dashboard({
-  profile, readiness, top, milestones, onReset,
+  profile,
+  readiness,
+  top,
+  milestones,
+  onReset,
 }: {
-  profile: Profile; readiness: number; top: { career: Career; score: number; realWorldPrediction?: any };
-  milestones: boolean[]; onReset: () => void;
+  profile: Profile;
+  readiness: number;
+  top: { career: Career; score: number; realWorldPrediction?: any };
+  milestones: boolean[];
+  onReset: () => void;
 }) {
   const done = useMemo(() => milestones.filter(Boolean).length, [milestones]);
   const runway = top.realWorldPrediction?.estimatedRunwayMonths;
@@ -568,11 +698,15 @@ function Dashboard({
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <Eyebrow>Personal dashboard</Eyebrow>
-          <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">Welcome back, {profile.name || "explorer"}.</h3>
+          <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">
+            Welcome back, {profile.name || "explorer"}.
+          </h3>
         </div>
         <div className="flex gap-2 no-print">
           <Button onClick={() => window.print()}>Download report</Button>
-          <Button variant="outline" onClick={onReset}>Restart</Button>
+          <Button variant="outline" onClick={onReset}>
+            Restart
+          </Button>
         </div>
       </div>
 
@@ -580,12 +714,18 @@ function Dashboard({
         <Card label="Future readiness" value={`${readiness}`} sub="/ 100" />
         <Card label="Top match" value={top.career.name} sub={`${top.score}% fit`} />
         <Card label="Roadmap progress" value={`${done}`} sub={`of ${milestones.length} phases`} />
-        <Card label="Stream & Runway" value={profile.stream || "—"} sub={runway ? `Estimated runway: ${runway}` : (profile.workPref || "—")} />
+        <Card
+          label="Stream & Runway"
+          value={profile.stream || "—"}
+          sub={runway ? `Estimated runway: ${runway}` : profile.workPref || "—"}
+        />
       </div>
 
       <div className="mt-6 grid lg:grid-cols-2 gap-4">
         <div className="surface hairline border rounded-2xl p-6">
-          <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Recommended next steps</div>
+          <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            Recommended next steps
+          </div>
           <ol className="mt-4 space-y-3 text-sm">
             <li>1 — Block 30 minutes this week to start "{top.career.skills[0]}".</li>
             <li>2 — Join one online community focused on {top.career.category}.</li>
@@ -593,10 +733,16 @@ function Dashboard({
           </ol>
         </div>
         <div className="surface hairline border rounded-2xl p-6">
-          <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Recent activity</div>
+          <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            Recent activity
+          </div>
           <ul className="mt-4 space-y-3 text-sm text-foreground/85">
             <li>Assessment completed</li>
-            <li>{done > 0 ? `Marked ${done} roadmap phase${done > 1 ? "s" : ""} complete` : "No roadmap phases marked yet"}</li>
+            <li>
+              {done > 0
+                ? `Marked ${done} roadmap phase${done > 1 ? "s" : ""} complete`
+                : "No roadmap phases marked yet"}
+            </li>
             <li>Profile saved locally</li>
           </ul>
         </div>

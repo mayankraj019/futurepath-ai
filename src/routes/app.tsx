@@ -1,0 +1,280 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { useAuth } from "@/lib/supabase/AuthContext";
+import {
+  loadOrMigrateUserCareerData,
+  saveUserCareerData,
+  saveRecommendationSnapshot,
+} from "@/lib/supabase/userDataService";
+import { useLocalStorage } from "@/lib/futurepath/storage";
+import { EMPTY_PROFILE, rankCareers, type Profile } from "@/lib/futurepath/data";
+import { Assessment } from "@/components/futurepath/Assessment";
+import { Results } from "@/components/futurepath/Results";
+import { Logo } from "@/components/futurepath/Logo";
+import { Button, Eyebrow } from "@/components/futurepath/primitives";
+
+export const Route = createFileRoute("/app")({
+  head: () => ({
+    meta: [
+      { title: "Workspace — FuturePath AI" },
+      {
+        name: "description",
+        content: "Your authenticated FuturePath career workspace and AI roadmaps.",
+      },
+    ],
+  }),
+  component: AuthenticatedApp,
+});
+
+function AuthenticatedApp() {
+  const { user, loading, authenticated, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  // Local state initialized with resilient fallback
+  const [localProfile, setLocalProfile] = useLocalStorage<Profile>("fp:profile", EMPTY_PROFILE);
+  const [localMilestones, setLocalMilestones] = useLocalStorage<boolean[]>("fp:milestones", [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  const [localCompleted, setLocalCompleted] = useLocalStorage<boolean>("fp:completed", false);
+
+  const [synced, setSynced] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  // Authentication guard: Wait for loading before deciding
+  useEffect(() => {
+    if (!loading && !authenticated) {
+      navigate({ to: "/login", search: { redirect: "/app" } });
+    }
+  }, [loading, authenticated, navigate]);
+
+  // Initial data synchronization & migration from Supabase / localStorage
+  useEffect(() => {
+    if (!authenticated || !user?.id || synced) return;
+
+    let mounted = true;
+    loadOrMigrateUserCareerData(user.id, localProfile, localMilestones, localCompleted).then(
+      (result) => {
+        if (!mounted) return;
+        setLocalProfile(result.profile);
+        setLocalMilestones(result.milestones);
+        setLocalCompleted(result.completed);
+        setSynced(true);
+      },
+    );
+
+    return () => {
+      mounted = false;
+    };
+  }, [authenticated, user?.id, synced]);
+
+  // Save changes to Supabase Postgres (debounced)
+  const handleProfileChange = useCallback(
+    (newProfile: Profile) => {
+      setLocalProfile(newProfile);
+      if (user?.id) {
+        setSaving(true);
+        saveUserCareerData(user.id, newProfile, localMilestones, localCompleted).finally(() => {
+          setSaving(false);
+        });
+      }
+    },
+    [user?.id, localMilestones, localCompleted, setLocalProfile],
+  );
+
+  const handleMilestonesChange = useCallback(
+    (newMilestones: boolean[]) => {
+      setLocalMilestones(newMilestones);
+      if (user?.id) {
+        saveUserCareerData(user.id, localProfile, newMilestones, localCompleted);
+      }
+    },
+    [user?.id, localProfile, localCompleted, setLocalMilestones],
+  );
+
+  const handleComplete = useCallback(() => {
+    setLocalCompleted(true);
+
+    if (user?.id) {
+      saveUserCareerData(user.id, localProfile, localMilestones, true);
+
+      // Create immutable recommendation snapshot
+      const ranked = rankCareers(localProfile);
+      if (ranked && ranked.length > 0) {
+        saveRecommendationSnapshot(user.id, ranked[0], ranked);
+      }
+    }
+
+    setTimeout(() => {
+      const el = document.getElementById("results") || resultsRef.current;
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }, [user?.id, localProfile, localMilestones, setLocalCompleted]);
+
+  const handleReset = useCallback(() => {
+    setLocalProfile(EMPTY_PROFILE);
+    setLocalMilestones([false, false, false, false, false, false]);
+    setLocalCompleted(false);
+
+    if (user?.id) {
+      saveUserCareerData(user.id, EMPTY_PROFILE, [false, false, false, false, false, false], false);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [user?.id, setLocalProfile, setLocalMilestones, setLocalCompleted]);
+
+  if (loading) {
+    return (
+      <div className="min-h-[100svh] flex flex-col items-center justify-center space-y-4">
+        <div className="w-10 h-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground animate-pulse">
+          Authenticating workspace...
+        </p>
+      </div>
+    );
+  }
+
+  if (!authenticated) {
+    return (
+      <div className="min-h-[100svh] flex flex-col items-center justify-center p-4">
+        <div className="surface hairline border border-white/15 rounded-2xl p-8 max-w-md w-full text-center space-y-6 shadow-2xl shadow-black/60">
+          <div className="w-14 h-14 mx-auto rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(138,180,255,0.25)]">
+            🔒
+          </div>
+          <div>
+            <Eyebrow>Protected Workspace</Eyebrow>
+            <h1 className="mt-2 text-2xl font-semibold text-foreground">Login Required</h1>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+              This workspace is accessible only to logged-in users. Please sign in or create an
+              account to manage your personalized career roadmap.
+            </p>
+          </div>
+          <div className="space-y-3 pt-2">
+            <Link to="/login" search={{ redirect: "/app" }} className="block">
+              <Button className="w-full justify-center">Sign In to Workspace →</Button>
+            </Link>
+            <Link to="/signup" search={{ redirect: "/app" }} className="block">
+              <Button variant="outline" className="w-full justify-center">
+                Create Free Account
+              </Button>
+            </Link>
+            <Link
+              to="/"
+              className="block text-xs text-muted-foreground hover:text-foreground pt-2 underline underline-offset-4"
+            >
+              ← Return to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const userEmail = user?.email || "Explorer";
+  const displayName = (user?.user_metadata?.display_name as string) || userEmail.split("@")[0];
+
+  return (
+    <main className="min-h-screen">
+      {/* Authenticated Workspace Header */}
+      <header className="sticky top-0 inset-x-0 z-50 bg-background/80 backdrop-blur-xl border-b border-white/10 py-3.5 shadow-2xl shadow-black/40">
+        <div className="container-x flex items-center justify-between">
+          <div className="flex items-center gap-4 md:gap-6">
+            <Link
+              to="/"
+              className="hover:opacity-90 transition flex items-center"
+              title="Go to FuturePath AI Home"
+            >
+              <Logo size={28} withWordmark />
+            </Link>
+            <span className="hidden sm:inline text-xs uppercase tracking-widest text-muted-foreground/70 border-l border-white/15 pl-4">
+              Workspace
+            </span>
+
+            {/* Desktop Back Link */}
+            <Link
+              to="/"
+              className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 transition-all hover:scale-[1.02]"
+            >
+              <span>←</span> Back to Home
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-3 sm:gap-4 text-sm">
+            {/* Mobile Back Link */}
+            <Link
+              to="/"
+              className="md:hidden inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2.5 py-1 rounded-full bg-white/5 border border-white/10"
+            >
+              <span>←</span> Home
+            </Link>
+
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-foreground uppercase">
+                {displayName[0]}
+              </div>
+              <span className="hidden md:inline text-xs text-muted-foreground font-medium">
+                {displayName}
+              </span>
+            </div>
+
+            {saving && (
+              <span className="text-[11px] text-muted-foreground/70 animate-pulse">Saving...</span>
+            )}
+
+            <Button
+              variant="outline"
+              onClick={() => {
+                signOut().then(() => navigate({ to: "/" }));
+              }}
+              className="px-3 py-1 text-xs"
+            >
+              Sign out
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Workspace Body */}
+      <div className="pt-8 pb-16">
+        <div className="container-x mb-8">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+            <Link to="/" className="hover:text-foreground transition flex items-center gap-1">
+              <span>←</span> Return to Home
+            </Link>
+            <span>/</span>
+            <span className="text-foreground font-medium">Workspace</span>
+          </div>
+
+          <Eyebrow>Authenticated Session</Eyebrow>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
+            Welcome, {displayName}.
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Your career profile and roadmap are safely synchronized with the cloud.
+          </p>
+        </div>
+
+        <Assessment
+          profile={localProfile}
+          setProfile={handleProfileChange}
+          onComplete={handleComplete}
+        />
+
+        {localCompleted && (
+          <div ref={resultsRef}>
+            <Results
+              profile={localProfile}
+              milestones={localMilestones}
+              setMilestones={handleMilestonesChange}
+              onReset={handleReset}
+            />
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

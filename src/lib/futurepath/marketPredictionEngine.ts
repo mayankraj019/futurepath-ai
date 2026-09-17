@@ -17,7 +17,11 @@ export interface RealWorldPredictionResult {
   estimatedRunwayMonths: string; // e.g. "3–6 months", "9–15 months", "36–48 months"
   aiResilienceScore: number; // 0 to 100%
   aiResilienceTier: "Very High Resilience" | "High Resilience" | "AI-Augmented" | "Transforming";
-  competitionDensity: "Talent Shortage (Favorable)" | "Balanced Market" | "Competitive" | "Intensely Competitive";
+  competitionDensity:
+    | "Talent Shortage (Favorable)"
+    | "Balanced Market"
+    | "Competitive"
+    | "Intensely Competitive";
   marketDemandGrowthRate: string; // e.g. "+22% 10-yr projected growth"
   marketContext: string;
 }
@@ -27,7 +31,11 @@ export interface RealWorldPredictionResult {
 // -----------------------------------------------------------------------------
 interface CareerMarketProfile {
   aiResilience: number; // Higher means human judgment/physicality/ethics shields it from automation
-  competitionIndex: "Talent Shortage (Favorable)" | "Balanced Market" | "Competitive" | "Intensely Competitive";
+  competitionIndex:
+    | "Talent Shortage (Favorable)"
+    | "Balanced Market"
+    | "Competitive"
+    | "Intensely Competitive";
   growthRate: string;
   context: string;
 }
@@ -38,37 +46,43 @@ const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
     aiResilience: 82,
     competitionIndex: "Competitive",
     growthRate: "+25% (Faster than avg)",
-    context: "AI tooling acts as high-leverage force multiplier; core demand shifts to architecture, security, and complex systems.",
+    context:
+      "AI tooling acts as high-leverage force multiplier; core demand shifts to architecture, security, and complex systems.",
   },
   "data-analyst": {
     aiResilience: 74,
     competitionIndex: "Competitive",
     growthRate: "+23% (High demand)",
-    context: "Basic query drafting is automated; high premium on executive storytelling, domain contextualization, and KPI synthesis.",
+    context:
+      "Basic query drafting is automated; high premium on executive storytelling, domain contextualization, and KPI synthesis.",
   },
   "ai-ml-engineer": {
     aiResilience: 94,
     competitionIndex: "Talent Shortage (Favorable)",
     growthRate: "+40% (Extreme growth)",
-    context: "Primary architects of frontier intelligence; acute global shortage of senior systems practitioners.",
+    context:
+      "Primary architects of frontier intelligence; acute global shortage of senior systems practitioners.",
   },
   "cloud-architect": {
     aiResilience: 88,
     competitionIndex: "Talent Shortage (Favorable)",
     growthRate: "+27% (Very high)",
-    context: "Hybrid cloud orchestration and mission-critical enterprise resilience require deep human fault-tolerant judgment.",
+    context:
+      "Hybrid cloud orchestration and mission-critical enterprise resilience require deep human fault-tolerant judgment.",
   },
   "cybersecurity-specialist": {
     aiResilience: 92,
     competitionIndex: "Talent Shortage (Favorable)",
     growthRate: "+32% (Rapid growth)",
-    context: "Adversarial threat vectors expand exponentially with autonomous agents; zero-trust governance requires human accountability.",
+    context:
+      "Adversarial threat vectors expand exponentially with autonomous agents; zero-trust governance requires human accountability.",
   },
   "data-scientist": {
     aiResilience: 85,
     competitionIndex: "Competitive",
     growthRate: "+28% (High demand)",
-    context: "Experimental hypothesis testing and strategic business translation remain uniquely human strengths.",
+    context:
+      "Experimental hypothesis testing and strategic business translation remain uniquely human strengths.",
   },
 
   // Design
@@ -76,19 +90,22 @@ const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
     aiResilience: 78,
     competitionIndex: "Competitive",
     growthRate: "+16% (Above avg)",
-    context: "Generative UI handles wireframe drafting; human behavioral research, accessibility, and empathy remain paramount.",
+    context:
+      "Generative UI handles wireframe drafting; human behavioral research, accessibility, and empathy remain paramount.",
   },
   "brand-designer": {
     aiResilience: 80,
     competitionIndex: "Competitive",
     growthRate: "+12% (Steady)",
-    context: "Holistic company positioning, emotional narrative, and distinct cultural resonance cannot be automated.",
+    context:
+      "Holistic company positioning, emotional narrative, and distinct cultural resonance cannot be automated.",
   },
   "product-designer": {
     aiResilience: 84,
     competitionIndex: "Competitive",
     growthRate: "+19% (Strong growth)",
-    context: "Balances end-to-end user research, interface craftsmanship, and product strategy; highly leveraged with generative design.",
+    context:
+      "Balances end-to-end user research, interface craftsmanship, and product strategy; highly leveraged with generative design.",
   },
 
   // Business
@@ -96,25 +113,29 @@ const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
     aiResilience: 89,
     competitionIndex: "Competitive",
     growthRate: "+18% (Strong growth)",
-    context: "Cross-functional consensus building, executive prioritization, and customer discovery require nuanced diplomacy.",
+    context:
+      "Cross-functional consensus building, executive prioritization, and customer discovery require nuanced diplomacy.",
   },
   "management-consultant": {
     aiResilience: 81,
     competitionIndex: "Intensely Competitive",
     growthRate: "+11% (Steady)",
-    context: "Executive influence, boardroom negotiations, and large-scale organizational transformations remain relationship-driven.",
+    context:
+      "Executive influence, boardroom negotiations, and large-scale organizational transformations remain relationship-driven.",
   },
-  "entrepreneur": {
+  entrepreneur: {
     aiResilience: 95,
     competitionIndex: "Balanced Market",
     growthRate: "+20% (Continuous)",
-    context: "Founding and scaling organizations in uncertain conditions is the ultimate test of human grit and capital allocation.",
+    context:
+      "Founding and scaling organizations in uncertain conditions is the ultimate test of human grit and capital allocation.",
   },
   "operations-manager": {
     aiResilience: 79,
     competitionIndex: "Balanced Market",
     growthRate: "+9% (Stable)",
-    context: "Real-world physical supply chains, human labor coordination, and crisis triage resist purely digital automation.",
+    context:
+      "Real-world physical supply chains, human labor coordination, and crisis triage resist purely digital automation.",
   },
 
   // Finance
@@ -122,33 +143,38 @@ const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
     aiResilience: 76,
     competitionIndex: "Competitive",
     growthRate: "+12% (Steady)",
-    context: "Routine valuation models are accelerated by AI; strategic M&A thesis generation and regulatory navigation drive mid/senior value.",
+    context:
+      "Routine valuation models are accelerated by AI; strategic M&A thesis generation and regulatory navigation drive mid/senior value.",
   },
   "investment-banker": {
     aiResilience: 83,
     competitionIndex: "Intensely Competitive",
     growthRate: "+10% (Selective)",
-    context: "High-stakes deal structuring, client trust, and confidential negotiations require human credibility.",
+    context:
+      "High-stakes deal structuring, client trust, and confidential negotiations require human credibility.",
   },
 
   // Healthcare
-  "doctor": {
+  doctor: {
     aiResilience: 96,
     competitionIndex: "Talent Shortage (Favorable)",
     growthRate: "+14% (Critical demand)",
-    context: "Direct clinical care, physical surgery, diagnostic accountability, and patient bedside rapport are non-negotiably human.",
+    context:
+      "Direct clinical care, physical surgery, diagnostic accountability, and patient bedside rapport are non-negotiably human.",
   },
   "clinical-psychologist": {
     aiResilience: 95,
     competitionIndex: "Talent Shortage (Favorable)",
     growthRate: "+18% (Rapid growth)",
-    context: "Deep therapeutic alliance, trauma navigation, and emotional co-regulation cannot be synthesized by machines.",
+    context:
+      "Deep therapeutic alliance, trauma navigation, and emotional co-regulation cannot be synthesized by machines.",
   },
   "healthcare-administrator": {
     aiResilience: 81,
     competitionIndex: "Balanced Market",
     growthRate: "+28% (Very high)",
-    context: "Hospital capacity allocation, medical billing ethics, and regulatory compliance scale with aging demographic trends.",
+    context:
+      "Hospital capacity allocation, medical billing ethics, and regulatory compliance scale with aging demographic trends.",
   },
 
   // Research
@@ -156,7 +182,8 @@ const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
     aiResilience: 91,
     competitionIndex: "Competitive",
     growthRate: "+17% (Strong)",
-    context: "Wet-lab experimentation, biological hypothesis testing, and translational medicine require rigorous physical verification.",
+    context:
+      "Wet-lab experimentation, biological hypothesis testing, and translational medicine require rigorous physical verification.",
   },
 
   // Media
@@ -164,27 +191,31 @@ const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
     aiResilience: 72,
     competitionIndex: "Intensely Competitive",
     growthRate: "+10% (Selective)",
-    context: "Generic text generation is commoditized; investigative depth, authentic voice, and multi-channel audience trust are scarce.",
+    context:
+      "Generic text generation is commoditized; investigative depth, authentic voice, and multi-channel audience trust are scarce.",
   },
   "digital-marketer": {
     aiResilience: 73,
     competitionIndex: "Competitive",
     growthRate: "+15% (Healthy)",
-    context: "Bidding algorithms are autonomous; strategic consumer insight, creative hooks, and brand authenticity drive real conversion.",
+    context:
+      "Bidding algorithms are autonomous; strategic consumer insight, creative hooks, and brand authenticity drive real conversion.",
   },
 
   // Law
-  "lawyer": {
+  lawyer: {
     aiResilience: 87,
     competitionIndex: "Competitive",
     growthRate: "+8% (Consistent)",
-    context: "Brief discovery is sped up; courtroom advocacy, high-stakes settlement leverage, and statutory ethics require licensed human counselors.",
+    context:
+      "Brief discovery is sped up; courtroom advocacy, high-stakes settlement leverage, and statutory ethics require licensed human counselors.",
   },
   "corporate-compliance-officer": {
     aiResilience: 86,
     competitionIndex: "Talent Shortage (Favorable)",
     growthRate: "+16% (Above avg)",
-    context: "Global AI governance, data sovereignty, and anti-corruption mandates expand compliance liability worldwide.",
+    context:
+      "Global AI governance, data sovereignty, and anti-corruption mandates expand compliance liability worldwide.",
   },
 
   // Education
@@ -192,13 +223,15 @@ const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
     aiResilience: 77,
     competitionIndex: "Balanced Market",
     growthRate: "+11% (Steady)",
-    context: "Curriculum scaffolding and adult learning pedagogy blend generative content with cognitive retention science.",
+    context:
+      "Curriculum scaffolding and adult learning pedagogy blend generative content with cognitive retention science.",
   },
   "university-professor": {
     aiResilience: 89,
     competitionIndex: "Intensely Competitive",
     growthRate: "+12% (Stable)",
-    context: "Original academic contribution, doctoral mentorship, and peer-reviewed grant acquisition are institutional pillars.",
+    context:
+      "Original academic contribution, doctoral mentorship, and peer-reviewed grant acquisition are institutional pillars.",
   },
 
   // Sustainability
@@ -206,13 +239,15 @@ const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
     aiResilience: 90,
     competitionIndex: "Balanced Market",
     growthRate: "+14% (Accelerating)",
-    context: "Field ecology sampling, geospatial ground-truthing, and climate mitigation policy require physical observation.",
+    context:
+      "Field ecology sampling, geospatial ground-truthing, and climate mitigation policy require physical observation.",
   },
   "renewable-energy-engineer": {
     aiResilience: 91,
     competitionIndex: "Talent Shortage (Favorable)",
     growthRate: "+24% (Very high)",
-    context: "Grid decarbonization, battery chemistry deployment, and physical substation construction scale rapidly.",
+    context:
+      "Grid decarbonization, battery chemistry deployment, and physical substation construction scale rapidly.",
   },
 };
 
@@ -238,16 +273,17 @@ const DEFAULT_MARKET_PROFILE: CareerMarketProfile = {
 export function evaluateRealWorldPrediction(
   profile: Profile,
   career: Career,
-  matchResult?: Partial<CareerMatchResult>
+  matchResult?: Partial<CareerMatchResult>,
 ): RealWorldPredictionResult {
   const market = CAREER_MARKET_PROFILES[career.id] || DEFAULT_MARKET_PROFILE;
   const readiness = matchResult?.readiness ?? 50;
 
   // 1. Calculate Stream Transfer Affinity
   const streamAffinities = profile.stream ? STREAM_CATEGORY_AFFINITY[profile.stream] : undefined;
-  const rawStreamAffinity = streamAffinities && streamAffinities[career.category] !== undefined
-    ? streamAffinities[career.category]
-    : 0.50;
+  const rawStreamAffinity =
+    streamAffinities && streamAffinities[career.category] !== undefined
+      ? streamAffinities[career.category]
+      : 0.5;
   const streamScore = Math.round(rawStreamAffinity * 100);
 
   // 2. Calculate Education Barrier Score
@@ -271,7 +307,8 @@ export function evaluateRealWorldPrediction(
 
   // 4. Transition Feasibility Composite Formula
   // 40% Readiness + 25% Stream Transfer + 20% Education Barrier + 15% Entry Accessibility
-  const rawFeasibility = (readiness * 0.40) + (streamScore * 0.25) + (eduScore * 0.20) + (entryAccessibility * 0.15);
+  const rawFeasibility =
+    readiness * 0.4 + streamScore * 0.25 + eduScore * 0.2 + entryAccessibility * 0.15;
   const transitionFeasibility = Math.min(95, Math.max(15, Math.round(rawFeasibility)));
 
   // Feasibility Tier
@@ -281,7 +318,12 @@ export function evaluateRealWorldPrediction(
 
   // 5. Estimated Runway (Months to Employment Readiness)
   let estimatedRunwayMonths = "6–12 months";
-  if (strictness === "strict" && (userEdu === "High School" || userEdu === "Self-Taught" || (minLevel === "Postgraduate" && userEdu !== "Postgraduate"))) {
+  if (
+    strictness === "strict" &&
+    (userEdu === "High School" ||
+      userEdu === "Self-Taught" ||
+      (minLevel === "Postgraduate" && userEdu !== "Postgraduate"))
+  ) {
     // Requires multi-year formal degree/residency/bar admission
     estimatedRunwayMonths = "36–60 months";
   } else if (readiness >= 80) {

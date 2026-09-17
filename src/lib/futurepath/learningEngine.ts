@@ -21,7 +21,11 @@ import { type EvaluatedSkillGap, type DemonstratedStrength } from "./readinessEn
 export type ResourceDifficulty = "Beginner" | "Intermediate" | "Advanced";
 export type ResourceFormat = "Course" | "Book" | "Certification" | "Project";
 export type ResourceCost = "Free" | "Paid" | "Accredited";
-export type ResourceCredibility = "Canonical Literature" | "Accredited Standard" | "Open Curriculum" | "Industry Standard";
+export type ResourceCredibility =
+  | "Canonical Literature"
+  | "Accredited Standard"
+  | "Open Curriculum"
+  | "Industry Standard";
 
 export interface LearningResource {
   id: string;
@@ -83,7 +87,8 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     estimatedHours: 60,
     credibility: "Open Curriculum",
     prerequisites: ["None"],
-    description: "Harvard University open foundational curriculum covering computational thinking, C, Python, SQL, and data structures.",
+    description:
+      "Harvard University open foundational curriculum covering computational thinking, C, Python, SQL, and data structures.",
     isCuratedStandard: true,
     sourceAuthority: "Harvard University OpenCourseWare",
   },
@@ -91,14 +96,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "full-stack-open",
     title: "Full Stack Open — Modern Web Application Engineering",
     category: "Technology",
-    targetSkills: ["Core Programming & Data Structures", "Automated Testing & Code Quality", "Git & Version Control Workflows"],
+    targetSkills: [
+      "Core Programming & Data Structures",
+      "Automated Testing & Code Quality",
+      "Git & Version Control Workflows",
+    ],
     difficulty: "Intermediate",
     format: "Course",
     cost: "Free",
     estimatedHours: 80,
     credibility: "Open Curriculum",
     prerequisites: ["Core Programming & Data Structures"],
-    description: "University of Helsinki open curriculum focused on TypeScript, React, Node.js, REST APIs, and automated testing pipelines.",
+    description:
+      "University of Helsinki open curriculum focused on TypeScript, React, Node.js, REST APIs, and automated testing pipelines.",
     isCuratedStandard: true,
     sourceAuthority: "University of Helsinki",
   },
@@ -113,7 +123,8 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     estimatedHours: 70,
     credibility: "Open Curriculum",
     prerequisites: ["Core Programming & Data Structures"],
-    description: "MIT open course on algorithmic design, graph traversals, dynamic programming, and asymptotic complexity analysis.",
+    description:
+      "MIT open course on algorithmic design, graph traversals, dynamic programming, and asymptotic complexity analysis.",
     isCuratedStandard: true,
     sourceAuthority: "MIT OpenCourseWare",
   },
@@ -121,14 +132,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "ddia-kleppmann",
     title: "Designing Data-Intensive Applications — Martin Kleppmann",
     category: "Technology",
-    targetSkills: ["Systems Design & Architecture", "Cloud Infrastructure (AWS/GCP/Azure)", "Distributed Systems & High Availability"],
+    targetSkills: [
+      "Systems Design & Architecture",
+      "Cloud Infrastructure (AWS/GCP/Azure)",
+      "Distributed Systems & High Availability",
+    ],
     difficulty: "Advanced",
     format: "Book",
     cost: "Paid",
     estimatedHours: 45,
     credibility: "Canonical Literature",
     prerequisites: ["Core Programming & Data Structures"],
-    description: "The definitive textbook on distributed databases, data models, stream processing, consistency guarantees, and fault tolerance.",
+    description:
+      "The definitive textbook on distributed databases, data models, stream processing, consistency guarantees, and fault tolerance.",
     isCuratedStandard: true,
     sourceAuthority: "O'Reilly Media",
   },
@@ -143,7 +159,8 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     estimatedHours: 25,
     credibility: "Canonical Literature",
     prerequisites: ["Core Programming & Data Structures"],
-    description: "Foundational software craftsmanship guide on refactoring, unit testing principles, and readable maintainable architecture.",
+    description:
+      "Foundational software craftsmanship guide on refactoring, unit testing principles, and readable maintainable architecture.",
     isCuratedStandard: true,
     sourceAuthority: "Prentice Hall",
   },
@@ -158,7 +175,8 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     estimatedHours: 20,
     credibility: "Canonical Literature",
     prerequisites: ["None"],
-    description: "Comprehensive practical textbook covering SQL query fundamentals, relational joins, subqueries, and grouping sets.",
+    description:
+      "Comprehensive practical textbook covering SQL query fundamentals, relational joins, subqueries, and grouping sets.",
     isCuratedStandard: true,
     sourceAuthority: "O'Reilly Media",
   },
@@ -166,14 +184,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "aws-solutions-architect-assoc",
     title: "AWS Certified Solutions Architect — Associate (SAA-C03)",
     category: "Technology",
-    targetSkills: ["Cloud Infrastructure (AWS/GCP/Azure)", "Distributed Systems & High Availability", "Cloud Cost Optimization & FinOps"],
+    targetSkills: [
+      "Cloud Infrastructure (AWS/GCP/Azure)",
+      "Distributed Systems & High Availability",
+      "Cloud Cost Optimization & FinOps",
+    ],
     difficulty: "Intermediate",
     format: "Certification",
     cost: "Accredited",
     estimatedHours: 80,
     credibility: "Accredited Standard",
     prerequisites: ["Systems Design & Architecture"],
-    description: "Industry standard examination validating multi-tier high-availability cloud architecture, storage, and networking on AWS.",
+    description:
+      "Industry standard examination validating multi-tier high-availability cloud architecture, storage, and networking on AWS.",
     isCuratedStandard: true,
     sourceAuthority: "Amazon Web Services (AWS)",
   },
@@ -181,14 +204,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "comptia-security-plus",
     title: "CompTIA Security+ (SY0-701) Standard",
     category: "Technology",
-    targetSkills: ["Network Security & Protocols", "Threat Analysis & Vulnerability Assessment", "Security Operations & SIEM Tools"],
+    targetSkills: [
+      "Network Security & Protocols",
+      "Threat Analysis & Vulnerability Assessment",
+      "Security Operations & SIEM Tools",
+    ],
     difficulty: "Beginner",
     format: "Certification",
     cost: "Accredited",
     estimatedHours: 75,
     credibility: "Accredited Standard",
     prerequisites: ["None"],
-    description: "Global accredited benchmark validating baseline knowledge of cybersecurity principles, threat hunting, cryptography, and risk.",
+    description:
+      "Global accredited benchmark validating baseline knowledge of cybersecurity principles, threat hunting, cryptography, and risk.",
     isCuratedStandard: true,
     sourceAuthority: "CompTIA",
   },
@@ -203,7 +231,8 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     estimatedHours: 90,
     credibility: "Industry Standard",
     prerequisites: ["Machine Learning Algorithms & Math"],
-    description: "Foundational neural network curriculum covering backpropagation, convolutional networks, transformers, and hyperparameter tuning.",
+    description:
+      "Foundational neural network curriculum covering backpropagation, convolutional networks, transformers, and hyperparameter tuning.",
     isCuratedStandard: true,
     sourceAuthority: "DeepLearning.AI",
   },
@@ -211,14 +240,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "project-in-memory-db",
     title: "Project: Engineer a Concurrent In-Memory Key-Value Store",
     category: "Technology",
-    targetSkills: ["Core Programming & Data Structures", "Systems Design & Architecture", "Debugging & Problem Isolation"],
+    targetSkills: [
+      "Core Programming & Data Structures",
+      "Systems Design & Architecture",
+      "Debugging & Problem Isolation",
+    ],
     difficulty: "Intermediate",
     format: "Project",
     cost: "Free",
     estimatedHours: 35,
     credibility: "Open Curriculum",
     prerequisites: ["Core Programming & Data Structures"],
-    description: "Implement an asynchronous Redis-like caching engine featuring LRU cache eviction, TTL expiry, and benchmarked thread safety.",
+    description:
+      "Implement an asynchronous Redis-like caching engine featuring LRU cache eviction, TTL expiry, and benchmarked thread safety.",
     isCuratedStandard: true,
     sourceAuthority: "FuturePath Applied Systems Repository",
   },
@@ -226,14 +260,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "project-sql-datamart",
     title: "Project: End-to-End E-Commerce Customer Analytics Datamart",
     category: "Technology",
-    targetSkills: ["Advanced SQL Querying", "Applied Statistics & Inference", "BI Dashboards & Data Storytelling"],
+    targetSkills: [
+      "Advanced SQL Querying",
+      "Applied Statistics & Inference",
+      "BI Dashboards & Data Storytelling",
+    ],
     difficulty: "Intermediate",
     format: "Project",
     cost: "Free",
     estimatedHours: 25,
     credibility: "Open Curriculum",
     prerequisites: ["Advanced SQL Querying"],
-    description: "Ingest a 1M+ row transactional dataset into PostgreSQL, write partition window queries, and publish retention cohort analyses.",
+    description:
+      "Ingest a 1M+ row transactional dataset into PostgreSQL, write partition window queries, and publish retention cohort analyses.",
     isCuratedStandard: true,
     sourceAuthority: "FuturePath Applied Analytics Repository",
   },
@@ -252,7 +291,8 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     estimatedHours: 18,
     credibility: "Canonical Literature",
     prerequisites: ["None"],
-    description: "The foundational text on cognitive affordances, signifiers, mental models, and human-centered design principles.",
+    description:
+      "The foundational text on cognitive affordances, signifiers, mental models, and human-centered design principles.",
     isCuratedStandard: true,
     sourceAuthority: "Basic Books",
   },
@@ -260,14 +300,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "refactoring-ui-wathan",
     title: "Refactoring UI — Adam Wathan & Steve Schoger",
     category: "Design",
-    targetSkills: ["Visual Design & Typography", "Figma & UI Prototyping", "Typography & Layout Systems"],
+    targetSkills: [
+      "Visual Design & Typography",
+      "Figma & UI Prototyping",
+      "Typography & Layout Systems",
+    ],
     difficulty: "Beginner",
     format: "Book",
     cost: "Paid",
     estimatedHours: 15,
     credibility: "Industry Standard",
     prerequisites: ["None"],
-    description: "A practical guide to visual hierarchy, spacing systems, accessible color palettes, and typographic scales for digital interfaces.",
+    description:
+      "A practical guide to visual hierarchy, spacing systems, accessible color palettes, and typographic scales for digital interfaces.",
     isCuratedStandard: true,
     sourceAuthority: "Refactoring UI",
   },
@@ -282,7 +327,8 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     estimatedHours: 20,
     credibility: "Canonical Literature",
     prerequisites: ["User Research & Usability Testing"],
-    description: "Industry standard evaluative heuristics for identifying interface usability defects and conducting rigorous cognitive walkthroughs.",
+    description:
+      "Industry standard evaluative heuristics for identifying interface usability defects and conducting rigorous cognitive walkthroughs.",
     isCuratedStandard: true,
     sourceAuthority: "Nielsen Norman Group (NN/g)",
   },
@@ -290,14 +336,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "project-design-system-audit",
     title: "Project: Design System Token Architecture & Multi-Platform UI Kit",
     category: "Design",
-    targetSkills: ["Figma & UI Prototyping", "Design System Governance", "Visual Design & Typography"],
+    targetSkills: [
+      "Figma & UI Prototyping",
+      "Design System Governance",
+      "Visual Design & Typography",
+    ],
     difficulty: "Intermediate",
     format: "Project",
     cost: "Free",
     estimatedHours: 30,
     credibility: "Open Curriculum",
     prerequisites: ["Figma & UI Prototyping"],
-    description: "Build a production-ready Figma component library with auto-layout variables, dark/light modes, WCAG AAA compliance, and documentation.",
+    description:
+      "Build a production-ready Figma component library with auto-layout variables, dark/light modes, WCAG AAA compliance, and documentation.",
     isCuratedStandard: true,
     sourceAuthority: "FuturePath Design Lab",
   },
@@ -305,14 +356,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "google-ux-certificate",
     title: "Google UX Design Professional Standard",
     category: "Design",
-    targetSkills: ["User Research & Usability Testing", "Figma & UI Prototyping", "Information Architecture"],
+    targetSkills: [
+      "User Research & Usability Testing",
+      "Figma & UI Prototyping",
+      "Information Architecture",
+    ],
     difficulty: "Beginner",
     format: "Certification",
     cost: "Accredited",
     estimatedHours: 120,
     credibility: "Industry Standard",
     prerequisites: ["None"],
-    description: "Comprehensive curriculum covering the end-to-end design lifecycle: empathizing, defining, ideating, prototyping, and user testing.",
+    description:
+      "Comprehensive curriculum covering the end-to-end design lifecycle: empathizing, defining, ideating, prototyping, and user testing.",
     isCuratedStandard: true,
     sourceAuthority: "Google Career Certificates",
   },
@@ -324,14 +380,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "inspired-cagan",
     title: "INSPIRED: How to Create Tech Products Customers Love — Marty Cagan",
     category: "Business",
-    targetSkills: ["Product Strategy & Roadmapping", "Customer Discovery & Scoping", "Cross-functional Communication"],
+    targetSkills: [
+      "Product Strategy & Roadmapping",
+      "Customer Discovery & Scoping",
+      "Cross-functional Communication",
+    ],
     difficulty: "Beginner",
     format: "Book",
     cost: "Paid",
     estimatedHours: 20,
     credibility: "Canonical Literature",
     prerequisites: ["None"],
-    description: "The benchmark text for modern product management, discovery vs delivery, and empowered product team collaboration.",
+    description:
+      "The benchmark text for modern product management, discovery vs delivery, and empowered product team collaboration.",
     isCuratedStandard: true,
     sourceAuthority: "Silicon Valley Product Group (Wiley)",
   },
@@ -339,14 +400,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "continuous-discovery-torres",
     title: "Continuous Discovery Habits — Teresa Torres",
     category: "Business",
-    targetSkills: ["Customer Discovery & Scoping", "Product Analytics & A/B Testing", "Product Strategy & Roadmapping"],
+    targetSkills: [
+      "Customer Discovery & Scoping",
+      "Product Analytics & A/B Testing",
+      "Product Strategy & Roadmapping",
+    ],
     difficulty: "Intermediate",
     format: "Book",
     cost: "Paid",
     estimatedHours: 22,
     credibility: "Canonical Literature",
     prerequisites: ["Product Strategy & Roadmapping"],
-    description: "Rigorous methodology for opportunity solution trees, continuous customer interviewing, and validating assumptions with low-fidelity tests.",
+    description:
+      "Rigorous methodology for opportunity solution trees, continuous customer interviewing, and validating assumptions with low-fidelity tests.",
     isCuratedStandard: true,
     sourceAuthority: "Product Talk LLC",
   },
@@ -354,14 +420,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "mckinsey-pyramid-principle",
     title: "The Pyramid Principle: Logic in Writing and Thinking — Barbara Minto",
     category: "Business",
-    targetSkills: ["Structured Problem Solving & MECE", "Executive Presentation & Storylining", "Cross-functional Communication"],
+    targetSkills: [
+      "Structured Problem Solving & MECE",
+      "Executive Presentation & Storylining",
+      "Cross-functional Communication",
+    ],
     difficulty: "Intermediate",
     format: "Book",
     cost: "Paid",
     estimatedHours: 16,
     credibility: "Canonical Literature",
     prerequisites: ["None"],
-    description: "The foundational McKinsey communication framework for top-down structured problem solving, MECE categorization, and executive synthesis.",
+    description:
+      "The foundational McKinsey communication framework for top-down structured problem solving, MECE categorization, and executive synthesis.",
     isCuratedStandard: true,
     sourceAuthority: "Financial Times / Prentice Hall",
   },
@@ -369,14 +440,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "project-prd-discovery",
     title: "Project: End-to-End Product Requirements Document (PRD) & Roadmap",
     category: "Business",
-    targetSkills: ["Product Strategy & Roadmapping", "Customer Discovery & Scoping", "Technical Feasibility Assessment"],
+    targetSkills: [
+      "Product Strategy & Roadmapping",
+      "Customer Discovery & Scoping",
+      "Technical Feasibility Assessment",
+    ],
     difficulty: "Intermediate",
     format: "Project",
     cost: "Free",
     estimatedHours: 25,
     credibility: "Open Curriculum",
     prerequisites: ["Product Strategy & Roadmapping"],
-    description: "Author an engineering-ready PRD resolving user churn for a real SaaS business model, including edge cases and success telemetry.",
+    description:
+      "Author an engineering-ready PRD resolving user churn for a real SaaS business model, including edge cases and success telemetry.",
     isCuratedStandard: true,
     sourceAuthority: "FuturePath Product Lab",
   },
@@ -388,14 +464,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "cfa-program-level-1",
     title: "CFA Institute: Chartered Financial Analyst Level I Standard",
     category: "Finance",
-    targetSkills: ["Corporate Financial Accounting", "Valuation Methods (DCF & Multiples)", "Financial Forecasting & Sensitivity"],
+    targetSkills: [
+      "Corporate Financial Accounting",
+      "Valuation Methods (DCF & Multiples)",
+      "Financial Forecasting & Sensitivity",
+    ],
     difficulty: "Advanced",
     format: "Certification",
     cost: "Accredited",
     estimatedHours: 300,
     credibility: "Accredited Standard",
     prerequisites: ["Financial Modeling in Excel"],
-    description: "Globally recognized gold standard in investment analysis, financial statement analysis, corporate finance, and ethical standards.",
+    description:
+      "Globally recognized gold standard in investment analysis, financial statement analysis, corporate finance, and ethical standards.",
     isCuratedStandard: true,
     sourceAuthority: "CFA Institute",
   },
@@ -410,7 +491,8 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     estimatedHours: 40,
     credibility: "Canonical Literature",
     prerequisites: ["Financial Modeling in Excel"],
-    description: "Authoritative NYU Stern textbook on discounted cash flow valuation, cost of capital calculation, option pricing, and multiple analysis.",
+    description:
+      "Authoritative NYU Stern textbook on discounted cash flow valuation, cost of capital calculation, option pricing, and multiple analysis.",
     isCuratedStandard: true,
     sourceAuthority: "John Wiley & Sons",
   },
@@ -418,14 +500,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "project-dcf-model",
     title: "Project: Dynamic 3-Statement & DCF Valuation Model",
     category: "Finance",
-    targetSkills: ["Financial Modeling in Excel", "Valuation Methods (DCF & Multiples)", "Corporate Financial Accounting"],
+    targetSkills: [
+      "Financial Modeling in Excel",
+      "Valuation Methods (DCF & Multiples)",
+      "Corporate Financial Accounting",
+    ],
     difficulty: "Intermediate",
     format: "Project",
     cost: "Free",
     estimatedHours: 25,
     credibility: "Open Curriculum",
     prerequisites: ["Corporate Financial Accounting"],
-    description: "Build an audited 3-statement financial model linking historical 10-Ks with dynamic revenue schedules and two-way sensitivity tables.",
+    description:
+      "Build an audited 3-statement financial model linking historical 10-Ks with dynamic revenue schedules and two-way sensitivity tables.",
     isCuratedStandard: true,
     sourceAuthority: "FuturePath Financial Modeling Lab",
   },
@@ -437,14 +524,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "harrison-internal-medicine",
     title: "Harrison's Principles of Internal Medicine — Jameson et al.",
     category: "Healthcare",
-    targetSkills: ["Clinical Diagnostics & Reasoning", "Human Anatomy & Pathophysiology", "Pharmacology & Therapeutics"],
+    targetSkills: [
+      "Clinical Diagnostics & Reasoning",
+      "Human Anatomy & Pathophysiology",
+      "Pharmacology & Therapeutics",
+    ],
     difficulty: "Advanced",
     format: "Book",
     cost: "Paid",
     estimatedHours: 120,
     credibility: "Canonical Literature",
     prerequisites: ["Human Anatomy & Pathophysiology"],
-    description: "The global benchmark medical textbook for pathophysiological mechanisms, clinical differential diagnosis, and evidence-based patient therapy.",
+    description:
+      "The global benchmark medical textbook for pathophysiological mechanisms, clinical differential diagnosis, and evidence-based patient therapy.",
     isCuratedStandard: true,
     sourceAuthority: "McGraw-Hill Medical",
   },
@@ -452,14 +544,19 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "gri-standards-curriculum",
     title: "GRI Academy: Global Reporting Initiative ESG Standards",
     category: "Sustainability",
-    targetSkills: ["ESG Reporting Standards (GRI/SASB)", "Corporate Sustainability Roadmapping", "Stakeholder Environmental Engagement"],
+    targetSkills: [
+      "ESG Reporting Standards (GRI/SASB)",
+      "Corporate Sustainability Roadmapping",
+      "Stakeholder Environmental Engagement",
+    ],
     difficulty: "Intermediate",
     format: "Course",
     cost: "Accredited",
     estimatedHours: 40,
     credibility: "Accredited Standard",
     prerequisites: ["None"],
-    description: "Official training curriculum on international sustainability reporting frameworks, double materiality, and stakeholder disclosures.",
+    description:
+      "Official training curriculum on international sustainability reporting frameworks, double materiality, and stakeholder disclosures.",
     isCuratedStandard: true,
     sourceAuthority: "Global Reporting Initiative (GRI)",
   },
@@ -467,14 +564,18 @@ export const LEARNING_RESOURCE_REPOSITORY: LearningResource[] = [
     id: "project-carbon-audit",
     title: "Project: Corporate Scope 1, 2, and 3 Greenhouse Gas Inventory",
     category: "Sustainability",
-    targetSkills: ["Carbon Accounting & Scope 1/2/3 Auditing", "Life Cycle Assessment (LCA) Methodology"],
+    targetSkills: [
+      "Carbon Accounting & Scope 1/2/3 Auditing",
+      "Life Cycle Assessment (LCA) Methodology",
+    ],
     difficulty: "Intermediate",
     format: "Project",
     cost: "Free",
     estimatedHours: 30,
     credibility: "Open Curriculum",
     prerequisites: ["ESG Reporting Standards (GRI/SASB)"],
-    description: "Calculate direct and supply-chain greenhouse gas emissions using the GHG Protocol Corporate Standard across 3 business divisions.",
+    description:
+      "Calculate direct and supply-chain greenhouse gas emissions using the GHG Protocol Corporate Standard across 3 business divisions.",
     isCuratedStandard: true,
     sourceAuthority: "FuturePath Sustainability Lab",
   },
@@ -494,7 +595,7 @@ export function scoreResource(
   resource: LearningResource,
   profile: Profile | undefined,
   career: Career,
-  matchResult?: CareerMatchResult
+  matchResult?: CareerMatchResult,
 ): { score: number; explanation: string; matchedSkill: string } {
   let score = 0;
   let explanation = "";
@@ -502,7 +603,7 @@ export function scoreResource(
 
   const criticalGaps = new Set(matchResult?.criticalGaps || []);
   const allGaps = new Set(matchResult?.skillGaps || []);
-  const strengths = new Set((matchResult?.strengthsList || []).map(s => s.name));
+  const strengths = new Set((matchResult?.strengthsList || []).map((s) => s.name));
   const readiness = matchResult?.readiness ?? 50;
 
   // -----------------------------------------------------------------------
@@ -535,7 +636,7 @@ export function scoreResource(
   }
 
   // Anti-Pattern Check: Never recommend beginner material for skills user already has
-  const hasDemonstratedSkill = resource.targetSkills.some(s => strengths.has(s));
+  const hasDemonstratedSkill = resource.targetSkills.some((s) => strengths.has(s));
   if (hasDemonstratedSkill && resource.difficulty === "Beginner") {
     score -= 30; // Heavy penalty to prevent redundant beginner tutorials
   }
@@ -547,7 +648,7 @@ export function scoreResource(
     score += 20;
   } else {
     // Cross-functional transfer (e.g. Technology skill useful in Finance)
-    const isSharedSkill = resource.targetSkills.some(s => career.skills.includes(s));
+    const isSharedSkill = resource.targetSkills.some((s) => career.skills.includes(s));
     score += isSharedSkill ? 12 : 5;
   }
 
@@ -586,7 +687,10 @@ export function scoreResource(
   // -----------------------------------------------------------------------
   // Factor 4: Credibility & Authority (Weight: 15 points)
   // -----------------------------------------------------------------------
-  if (resource.credibility === "Canonical Literature" || resource.credibility === "Accredited Standard") {
+  if (
+    resource.credibility === "Canonical Literature" ||
+    resource.credibility === "Accredited Standard"
+  ) {
     score += 15;
   } else if (resource.credibility === "Open Curriculum") {
     score += 12;
@@ -597,7 +701,7 @@ export function scoreResource(
   // -----------------------------------------------------------------------
   // Factor 5: Prerequisites Satisfaction (Weight: 10 points)
   // -----------------------------------------------------------------------
-  const hasUnmetPrereq = resource.prerequisites.some(p => p !== "None" && allGaps.has(p));
+  const hasUnmetPrereq = resource.prerequisites.some((p) => p !== "None" && allGaps.has(p));
   if (!hasUnmetPrereq) {
     score += 10;
   } else {
@@ -627,10 +731,10 @@ export function scoreResource(
 export function getPersonalizedLearningRecommendations(
   profile: Profile | undefined,
   career: Career,
-  matchResult?: CareerMatchResult
+  matchResult?: CareerMatchResult,
 ): PersonalizedLearningRecommendations {
   // Score every resource in the catalog
-  const scored = LEARNING_RESOURCE_REPOSITORY.map(res => {
+  const scored = LEARNING_RESOURCE_REPOSITORY.map((res) => {
     const { score, explanation, matchedSkill } = scoreResource(res, profile, career, matchResult);
     const estTime = `${res.estimatedHours} hrs (${Math.max(1, Math.round(res.estimatedHours / 10))} wks)`;
     return {
@@ -654,15 +758,19 @@ export function getPersonalizedLearningRecommendations(
   scored.sort((a, b) => b.score - a.score);
 
   // Helper to get top items of a specific format with graceful fallback
-  const getTopByFormat = (fmt: ResourceFormat, fallbackTitlePrefix: string): RankedLearningResource[] => {
-    const filtered = scored.filter(s => s.format === fmt);
+  const getTopByFormat = (
+    fmt: ResourceFormat,
+    fallbackTitlePrefix: string,
+  ): RankedLearningResource[] => {
+    const filtered = scored.filter((s) => s.format === fmt);
     if (filtered.length >= 2) {
       return filtered.slice(0, 3);
     }
 
     // Fallback synthesizer ensuring format coverage without fake metadata
     const baseSkill = matchResult?.criticalGaps?.[0] || career.skills[0];
-    const difficulty: ResourceDifficulty = (matchResult?.readiness ?? 50) >= 75 ? "Advanced" : "Intermediate";
+    const difficulty: ResourceDifficulty =
+      (matchResult?.readiness ?? 50) >= 75 ? "Advanced" : "Intermediate";
 
     const fallbackItem: RankedLearningResource = {
       id: `fallback-${fmt.toLowerCase()}-${career.id}`,
@@ -732,9 +840,9 @@ export function recommendedLearning(career?: Career) {
   const rec = getPersonalizedLearningRecommendations(undefined, dummyCareer);
 
   return {
-    courses: rec.courses.map(c => c.displayString),
-    books: rec.books.map(b => b.displayString),
-    certifications: rec.certifications.map(c => c.displayString),
-    projects: rec.projects.map(p => p.displayString),
+    courses: rec.courses.map((c) => c.displayString),
+    books: rec.books.map((b) => b.displayString),
+    certifications: rec.certifications.map((c) => c.displayString),
+    projects: rec.projects.map((p) => p.displayString),
   };
 }

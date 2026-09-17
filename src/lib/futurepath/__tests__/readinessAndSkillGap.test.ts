@@ -19,10 +19,10 @@ function assert(condition: boolean, message: string) {
 
 console.log("=== RUNNING PHASE 2 CAREER READINESS & SKILL-GAP TESTS ===\n");
 
-const swCareer = CAREERS.find(c => c.name === "Software Engineer")!;
-const docCareer = CAREERS.find(c => c.name === "Doctor")!;
-const dataCareer = CAREERS.find(c => c.name === "Data Analyst")!;
-const uxCareer = CAREERS.find(c => c.name === "UX Designer")!;
+const swCareer = CAREERS.find((c) => c.name === "Software Engineer")!;
+const docCareer = CAREERS.find((c) => c.name === "Doctor")!;
+const dataCareer = CAREERS.find((c) => c.name === "Data Analyst")!;
+const uxCareer = CAREERS.find((c) => c.name === "UX Designer")!;
 
 // -------------------------------------------------------------------------
 // 1. DIVERGENCE: FIT VS READINESS
@@ -42,11 +42,22 @@ const motivatedNoviceDoctor: Profile = {
 };
 
 const matchNovice = evaluateCareerMatch(motivatedNoviceDoctor, docCareer);
-console.log(`Motivated Novice Doctor -> Fit: ${matchNovice.careerFit}%, Readiness: ${matchNovice.readiness}%`);
+console.log(
+  `Motivated Novice Doctor -> Fit: ${matchNovice.careerFit}%, Readiness: ${matchNovice.readiness}%`,
+);
 
-assert(matchNovice.careerFit >= 75, `High aptitude and interest should produce strong fit (>=75), got ${matchNovice.careerFit}`);
-assert(matchNovice.readiness <= 50, `High school student without clinical credentials must have low readiness (<=50), got ${matchNovice.readiness}`);
-assert(matchNovice.careerFit - matchNovice.readiness >= 25, "Fit and Readiness must genuinely diverge for motivated beginners");
+assert(
+  matchNovice.careerFit >= 75,
+  `High aptitude and interest should produce strong fit (>=75), got ${matchNovice.careerFit}`,
+);
+assert(
+  matchNovice.readiness <= 50,
+  `High school student without clinical credentials must have low readiness (<=50), got ${matchNovice.readiness}`,
+);
+assert(
+  matchNovice.careerFit - matchNovice.readiness >= 25,
+  "Fit and Readiness must genuinely diverge for motivated beginners",
+);
 console.log("✓ Fit and Readiness diverge appropriately for aspiring novice");
 
 // -------------------------------------------------------------------------
@@ -66,8 +77,14 @@ const p_beginner: Profile = {
   goals: ["Innovation"],
 };
 const res_beginner = evaluateCareerReadiness(p_beginner, swCareer);
-assert(res_beginner.readinessScore < 55, `Beginner readiness should be modest, got ${res_beginner.readinessScore}`);
-assert(res_beginner.readinessDimensions.educationReadiness <= 70, "Education readiness reflects pre-college level");
+assert(
+  res_beginner.readinessScore < 55,
+  `Beginner readiness should be modest, got ${res_beginner.readinessScore}`,
+);
+assert(
+  res_beginner.readinessDimensions.educationReadiness <= 70,
+  "Education readiness reflects pre-college level",
+);
 console.log(`✓ Case 1 (Beginner Student): Readiness = ${res_beginner.readinessScore}%`);
 
 // Case 2: Technically Strong Student (Engineering Undergraduate)
@@ -82,9 +99,17 @@ const p_techStudent: Profile = {
   goals: ["High Income", "Innovation"],
 };
 const res_techStudent = evaluateCareerReadiness(p_techStudent, swCareer);
-assert(res_techStudent.readinessScore >= 70, `Tech student readiness for SWE should be high (>=70), got ${res_techStudent.readinessScore}`);
-assert(res_techStudent.readinessDimensions.domainAlignment === 100, "Engineering has 100% domain alignment for SWE");
-console.log(`✓ Case 2 (Technically Strong Student): Readiness = ${res_techStudent.readinessScore}% (Domain: ${res_techStudent.readinessDimensions.domainAlignment}%)`);
+assert(
+  res_techStudent.readinessScore >= 70,
+  `Tech student readiness for SWE should be high (>=70), got ${res_techStudent.readinessScore}`,
+);
+assert(
+  res_techStudent.readinessDimensions.domainAlignment === 100,
+  "Engineering has 100% domain alignment for SWE",
+);
+console.log(
+  `✓ Case 2 (Technically Strong Student): Readiness = ${res_techStudent.readinessScore}% (Domain: ${res_techStudent.readinessDimensions.domainAlignment}%)`,
+);
 
 // Case 3: Career Switcher (35+, Self-Taught into UX Design)
 const p_switcher: Profile = {
@@ -98,9 +123,17 @@ const p_switcher: Profile = {
   goals: ["Freedom", "Work-Life Balance"],
 };
 const res_switcher = evaluateCareerReadiness(p_switcher, uxCareer);
-assert(res_switcher.readinessDimensions.experienceReadiness >= 80, `Career switcher has high general maturity/experience (>=80), got ${res_switcher.readinessDimensions.experienceReadiness}`);
-assert(res_switcher.readinessScore >= 60, `Switcher finds viable pathway into flexible discipline, got ${res_switcher.readinessScore}%`);
-console.log(`✓ Case 3 (Career Switcher): Readiness = ${res_switcher.readinessScore}% (Experience: ${res_switcher.readinessDimensions.experienceReadiness}%)`);
+assert(
+  res_switcher.readinessDimensions.experienceReadiness >= 80,
+  `Career switcher has high general maturity/experience (>=80), got ${res_switcher.readinessDimensions.experienceReadiness}`,
+);
+assert(
+  res_switcher.readinessScore >= 60,
+  `Switcher finds viable pathway into flexible discipline, got ${res_switcher.readinessScore}%`,
+);
+console.log(
+  `✓ Case 3 (Career Switcher): Readiness = ${res_switcher.readinessScore}% (Experience: ${res_switcher.readinessDimensions.experienceReadiness}%)`,
+);
 
 // Case 4: Highly Motivated but Inexperienced (High traits/goals, lacks Data Science skills)
 const p_motivatedNoExp: Profile = {
@@ -114,9 +147,17 @@ const p_motivatedNoExp: Profile = {
   workPref: "Remote",
 };
 const res_motivatedNoExp = evaluateCareerReadiness(p_motivatedNoExp, dataCareer);
-assert(res_motivatedNoExp.readinessDimensions.skillReadiness <= 60, `Lack of quantitative stream limits verified skill readiness, got ${res_motivatedNoExp.readinessDimensions.skillReadiness}`);
-assert(res_motivatedNoExp.criticalGaps.length >= 1, "Critical technical gaps (SQL/Statistics) flagged despite personality traits");
-console.log(`✓ Case 4 (Motivated but Inexperienced): Skill Readiness = ${res_motivatedNoExp.readinessDimensions.skillReadiness}%, Critical Gaps = ${res_motivatedNoExp.criticalGaps.map(g => g.skill.name).join(", ")}`);
+assert(
+  res_motivatedNoExp.readinessDimensions.skillReadiness <= 60,
+  `Lack of quantitative stream limits verified skill readiness, got ${res_motivatedNoExp.readinessDimensions.skillReadiness}`,
+);
+assert(
+  res_motivatedNoExp.criticalGaps.length >= 1,
+  "Critical technical gaps (SQL/Statistics) flagged despite personality traits",
+);
+console.log(
+  `✓ Case 4 (Motivated but Inexperienced): Skill Readiness = ${res_motivatedNoExp.readinessDimensions.skillReadiness}%, Critical Gaps = ${res_motivatedNoExp.criticalGaps.map((g) => g.skill.name).join(", ")}`,
+);
 
 // Case 5: Experienced User (Postgraduate Doctor with high alignment)
 const p_experiencedDoc: Profile = {
@@ -130,8 +171,14 @@ const p_experiencedDoc: Profile = {
   goals: ["Impact", "Stability"],
 };
 const res_experiencedDoc = evaluateCareerReadiness(p_experiencedDoc, docCareer);
-assert(res_experiencedDoc.readinessScore >= 85, `Experienced Doctor readiness should be >=85, got ${res_experiencedDoc.readinessScore}`);
-assert(res_experiencedDoc.readinessDimensions.domainAlignment === 100, "Medical stream has 100% domain alignment for Doctor");
+assert(
+  res_experiencedDoc.readinessScore >= 85,
+  `Experienced Doctor readiness should be >=85, got ${res_experiencedDoc.readinessScore}`,
+);
+assert(
+  res_experiencedDoc.readinessDimensions.domainAlignment === 100,
+  "Medical stream has 100% domain alignment for Doctor",
+);
 console.log(`✓ Case 5 (Experienced User): Readiness = ${res_experiencedDoc.readinessScore}%`);
 
 // Case 6: Incomplete Skill Data (Unknown Domain Tools)
@@ -147,10 +194,15 @@ const p_unknownSkills: Profile = {
 };
 const res_unknown = evaluateCareerSkillGaps(p_unknownSkills, uxCareer);
 assert(res_unknown.unknownSkills.length > 0, "Specialized skills with no signal marked as unknown");
-const unknownGap = res_unknown.skillGaps.find(g => g.userProficiency === "unknown")!;
+const unknownGap = res_unknown.skillGaps.find((g) => g.userProficiency === "unknown")!;
 assert(unknownGap !== undefined, "Unknown proficiency preserved in gap result");
-assert(unknownGap.gap > 0 && unknownGap.gap < 1.0, `Unknown not treated as zero (gap: ${unknownGap.gap})`);
-console.log(`✓ Case 6 (Incomplete Skill Data): Unknown skills identified: ${res_unknown.unknownSkills.join(", ")} without defaulting to 0`);
+assert(
+  unknownGap.gap > 0 && unknownGap.gap < 1.0,
+  `Unknown not treated as zero (gap: ${unknownGap.gap})`,
+);
+console.log(
+  `✓ Case 6 (Incomplete Skill Data): Unknown skills identified: ${res_unknown.unknownSkills.join(", ")} without defaulting to 0`,
+);
 
 // Case 7: Strong Education but Weak Practical Experience (PhD in Literature entering Software)
 const p_phdLiterature: Profile = {
@@ -164,10 +216,18 @@ const p_phdLiterature: Profile = {
   goals: ["High Income"],
 };
 const res_phdLit = evaluateCareerReadiness(p_phdLiterature, swCareer);
-assert(res_phdLit.readinessDimensions.educationReadiness === 95, "Education level is recognized as high tier");
-assert(res_phdLit.readinessDimensions.skillReadiness <= 60, "Technical skill readiness reflects Arts stream, not inflated by PhD");
+assert(
+  res_phdLit.readinessDimensions.educationReadiness === 95,
+  "Education level is recognized as high tier",
+);
+assert(
+  res_phdLit.readinessDimensions.skillReadiness <= 60,
+  "Technical skill readiness reflects Arts stream, not inflated by PhD",
+);
 assert(res_phdLit.criticalGaps.length >= 1, "Technical programming gaps correctly isolated");
-console.log(`✓ Case 7 (High Degree, Low Tech Background): Education Readiness = ${res_phdLit.readinessDimensions.educationReadiness}%, Skill Readiness = ${res_phdLit.readinessDimensions.skillReadiness}%`);
+console.log(
+  `✓ Case 7 (High Degree, Low Tech Background): Education Readiness = ${res_phdLit.readinessDimensions.educationReadiness}%, Skill Readiness = ${res_phdLit.readinessDimensions.skillReadiness}%`,
+);
 
 // -------------------------------------------------------------------------
 // 3. MATHEMATICAL INVARIANTS
@@ -200,15 +260,25 @@ const upgradedStudent: Profile = {
   stream: "Engineering",
 };
 const rAfter = evaluateCareerReadiness(upgradedStudent, swCareer).readinessScore;
-assert(rAfter > rBefore, `Acquiring relevant education and stream must increase readiness (${rBefore} -> ${rAfter})`);
-console.log(`✓ Invariant B: Credential upgrade strictly increases readiness (${rBefore}% -> ${rAfter}%)`);
+assert(
+  rAfter > rBefore,
+  `Acquiring relevant education and stream must increase readiness (${rBefore} -> ${rAfter})`,
+);
+console.log(
+  `✓ Invariant B: Credential upgrade strictly increases readiness (${rBefore}% -> ${rAfter}%)`,
+);
 
 // Invariant C: Priority Formula Validation (importance * gap * relevance)
 const gaps = evaluateCareerSkillGaps(baseStudent, swCareer).skillGaps;
 for (let i = 0; i < gaps.length - 1; i++) {
-  assert(gaps[i].priority >= gaps[i + 1].priority, `Gaps must be sorted descending by priority (${gaps[i].priority} >= ${gaps[i + 1].priority})`);
+  assert(
+    gaps[i].priority >= gaps[i + 1].priority,
+    `Gaps must be sorted descending by priority (${gaps[i].priority} >= ${gaps[i + 1].priority})`,
+  );
 }
-console.log("✓ Invariant C: Skill gaps ordered strictly by Priority = (importance * gap * relevance)");
+console.log(
+  "✓ Invariant C: Skill gaps ordered strictly by Priority = (importance * gap * relevance)",
+);
 
 console.log("\n=======================================================");
 console.log("PHASE 2 CAREER READINESS & SKILL-GAP TESTS PASSED 100%!");

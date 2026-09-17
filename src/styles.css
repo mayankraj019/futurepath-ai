@@ -67,24 +67,51 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background-color: transparent;
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "cv02","cv03","cv04","ss01";
+    font-feature-settings: "cv02", "cv03", "cv04", "ss01";
     -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: oklch(0.78 0.09 250 / 0.35); color: white; }
-  h1,h2,h3,h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  ::selection {
+    background: oklch(0.78 0.09 250 / 0.35);
+    color: white;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
 }
 
-@utility text-balance { text-wrap: balance; }
-@utility container-x { @apply mx-auto w-full max-w-7xl px-6 md:px-10; }
-@utility hairline { border-color: var(--color-hairline); }
-@utility surface { background-color: var(--color-surface); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-@utility surface-2 { background-color: var(--color-surface-2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+@utility text-balance {
+  text-wrap: balance;
+}
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-6 md:px-10;
+}
+@utility hairline {
+  border-color: var(--color-hairline);
+}
+@utility surface {
+  background-color: var(--color-surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+@utility surface-2 {
+  background-color: var(--color-surface-2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 
 @utility gradient-text {
   background: linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.7 0 0) 100%);
@@ -94,7 +121,9 @@
 }
 
 @utility glow-ring {
-  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.06), 0 30px 80px -20px oklch(0.78 0.09 250 / 0.35);
+  box-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.06),
+    0 30px 80px -20px oklch(0.78 0.09 250 / 0.35);
 }
 
 @utility hover-text-glow {
@@ -110,10 +139,14 @@
   &:hover {
     transform: translateY(-5px);
     border-color: oklch(0.78 0.09 250 / 0.45);
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), 0 0 30px -10px oklch(0.78 0.09 250 / 0.3);
+    box-shadow:
+      0 20px 40px -15px rgba(0, 0, 0, 0.7),
+      0 0 30px -10px oklch(0.78 0.09 250 / 0.3);
   }
 }
 
 @media print {
-  .no-print { display: none !important; }
+  .no-print {
+    display: none !important;
+  }
 }

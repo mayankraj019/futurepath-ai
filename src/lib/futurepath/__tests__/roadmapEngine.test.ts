@@ -10,11 +10,7 @@
  * 6. Phase count consistency (exactly 6 phases)
  */
 
-import {
-  CAREERS,
-  type Profile,
-  evaluateCareerMatch,
-} from "../recommendationEngine.ts";
+import { CAREERS, type Profile, evaluateCareerMatch } from "../recommendationEngine.ts";
 
 import {
   generatePersonalizedRoadmap,
@@ -33,8 +29,8 @@ console.log("=======================================================");
 console.log("=== RUNNING FUTUREPATH ROADMAP ENGINE VALIDATION ======");
 console.log("=======================================================\n");
 
-const dataAnalystCareer = CAREERS.find(c => c.name === "Data Analyst")!;
-const softwareEngineerCareer = CAREERS.find(c => c.name === "Software Engineer")!;
+const dataAnalystCareer = CAREERS.find((c) => c.name === "Data Analyst")!;
+const softwareEngineerCareer = CAREERS.find((c) => c.name === "Software Engineer")!;
 
 // -------------------------------------------------------------------------
 // TEST 1: PERSONALIZATION — DISTINCT PROFILES TARGETING THE SAME CAREER
@@ -75,17 +71,26 @@ assert(roadmapA.length === 6, `Roadmap A must have 6 phases, got ${roadmapA.leng
 assert(roadmapB.length === 6, `Roadmap B must have 6 phases, got ${roadmapB.length}`);
 
 // Ensure the two roadmaps are not identical
-const titlesA = roadmapA.map(p => p.title).join(" | ");
-const titlesB = roadmapB.map(p => p.title).join(" | ");
-const reasonsA = roadmapA.map(p => p.reason).join(" | ");
-const reasonsB = roadmapB.map(p => p.reason).join(" | ");
+const titlesA = roadmapA.map((p) => p.title).join(" | ");
+const titlesB = roadmapB.map((p) => p.title).join(" | ");
+const reasonsA = roadmapA.map((p) => p.reason).join(" | ");
+const reasonsB = roadmapB.map((p) => p.reason).join(" | ");
 
-assert(titlesA !== titlesB, "Users with different backgrounds must not receive identical roadmap titles");
-assert(reasonsA !== reasonsB, "Users with different backgrounds must receive tailored 'Why' justifications");
+assert(
+  titlesA !== titlesB,
+  "Users with different backgrounds must not receive identical roadmap titles",
+);
+assert(
+  reasonsA !== reasonsB,
+  "Users with different backgrounds must receive tailored 'Why' justifications",
+);
 
 // Verify academic background reflected in reasoning
-const hasStreamRefB = roadmapB.some(p => p.reason.includes("Arts") || p.desc.includes("Arts"));
-assert(hasStreamRefB, "Robin's Arts background should be explicitly contextualized in roadmap reasons");
+const hasStreamRefB = roadmapB.some((p) => p.reason.includes("Arts") || p.desc.includes("Arts"));
+assert(
+  hasStreamRefB,
+  "Robin's Arts background should be explicitly contextualized in roadmap reasons",
+);
 
 console.log("✓ User A (Engineering -> Data Analyst) Phase 1 Title:", roadmapA[0].title);
 console.log("  Why:", roadmapA[0].reason);
@@ -128,32 +133,53 @@ const matchHigh = evaluateCareerMatch(highReadinessSenior, softwareEngineerCaree
 assert(matchLow.readiness < 55, `Novice readiness should be < 55, got ${matchLow.readiness}`);
 assert(matchHigh.readiness >= 75, `Senior readiness should be >= 75, got ${matchHigh.readiness}`);
 
-const roadmapLow = generatePersonalizedRoadmap(lowReadinessNovice, softwareEngineerCareer, matchLow);
-const roadmapHigh = generatePersonalizedRoadmap(highReadinessSenior, softwareEngineerCareer, matchHigh);
+const roadmapLow = generatePersonalizedRoadmap(
+  lowReadinessNovice,
+  softwareEngineerCareer,
+  matchLow,
+);
+const roadmapHigh = generatePersonalizedRoadmap(
+  highReadinessSenior,
+  softwareEngineerCareer,
+  matchHigh,
+);
 
 // Low readiness should start with foundational LEARN
 assert(roadmapLow[0].stage === "LEARN", "Low readiness roadmap Phase 1 must be in LEARN stage");
-assert(roadmapLow[0].title.toLowerCase().includes("foundational") || roadmapLow[0].desc.toLowerCase().includes("foundational"), "Low readiness must emphasize foundations in early phases");
-
-// High readiness should skip beginner theory and start directly with PRACTICE or advanced problem-solving
-assert(roadmapHigh[0].stage === "PRACTICE", "High readiness roadmap Phase 1 must skip basic LEARN and start at PRACTICE");
 assert(
-  roadmapHigh[0].desc.toLowerCase().includes("skip beginner") ||
-  roadmapHigh[0].desc.toLowerCase().includes("edge cases") ||
-  roadmapHigh[0].title.toLowerCase().includes("stress-test"),
-  "High readiness must explicitly skip introductory material"
+  roadmapLow[0].title.toLowerCase().includes("foundational") ||
+    roadmapLow[0].desc.toLowerCase().includes("foundational"),
+  "Low readiness must emphasize foundations in early phases",
 );
 
-console.log(`✓ Low Readiness (${matchLow.readiness}%): Phase 1 Stage = ${roadmapLow[0].stage} ("${roadmapLow[0].title}")`);
-console.log(`✓ High Readiness (${matchHigh.readiness}%): Phase 1 Stage = ${roadmapHigh[0].stage} ("${roadmapHigh[0].title}")`);
-console.log("✓ Readiness adaptation verified: Low readiness grounds in foundations, High readiness skips to edge cases and proof.\n");
+// High readiness should skip beginner theory and start directly with PRACTICE or advanced problem-solving
+assert(
+  roadmapHigh[0].stage === "PRACTICE",
+  "High readiness roadmap Phase 1 must skip basic LEARN and start at PRACTICE",
+);
+assert(
+  roadmapHigh[0].desc.toLowerCase().includes("skip beginner") ||
+    roadmapHigh[0].desc.toLowerCase().includes("edge cases") ||
+    roadmapHigh[0].title.toLowerCase().includes("stress-test"),
+  "High readiness must explicitly skip introductory material",
+);
+
+console.log(
+  `✓ Low Readiness (${matchLow.readiness}%): Phase 1 Stage = ${roadmapLow[0].stage} ("${roadmapLow[0].title}")`,
+);
+console.log(
+  `✓ High Readiness (${matchHigh.readiness}%): Phase 1 Stage = ${roadmapHigh[0].stage} ("${roadmapHigh[0].title}")`,
+);
+console.log(
+  "✓ Readiness adaptation verified: Low readiness grounds in foundations, High readiness skips to edge cases and proof.\n",
+);
 
 // -------------------------------------------------------------------------
 // TEST 3: LEARN -> PRACTICE -> BUILD -> PROVE METHODOLOGY
 // -------------------------------------------------------------------------
 console.log("--- 3. Testing LEARN -> PRACTICE -> BUILD -> PROVE Progression ---");
 
-const stagesInLow = roadmapLow.map(p => p.stage);
+const stagesInLow = roadmapLow.map((p) => p.stage);
 assert(stagesInLow.includes("LEARN"), "Roadmap must include LEARN stage");
 assert(stagesInLow.includes("PRACTICE"), "Roadmap must include PRACTICE stage");
 assert(stagesInLow.includes("BUILD"), "Roadmap must include BUILD stage");
@@ -192,44 +218,82 @@ for (const rm of testRoadmaps) {
 
   for (const phase of rm) {
     // Phase identifier
-    assert(typeof phase.phase === "string" && phase.phase.startsWith("Phase "), `Invalid phase identifier: ${phase.phase}`);
+    assert(
+      typeof phase.phase === "string" && phase.phase.startsWith("Phase "),
+      `Invalid phase identifier: ${phase.phase}`,
+    );
 
     // Stage
-    assert(["LEARN", "PRACTICE", "BUILD", "PROVE"].includes(phase.stage), `Invalid stage: ${phase.stage}`);
+    assert(
+      ["LEARN", "PRACTICE", "BUILD", "PROVE"].includes(phase.stage),
+      `Invalid stage: ${phase.stage}`,
+    );
 
     // Title
-    assert(typeof phase.title === "string" && phase.title.length >= 15, `Phase title too short: "${phase.title}"`);
+    assert(
+      typeof phase.title === "string" && phase.title.length >= 15,
+      `Phase title too short: "${phase.title}"`,
+    );
 
     // Description
-    assert(typeof phase.desc === "string" && phase.desc.length >= 25, `Phase desc too short: "${phase.desc}"`);
+    assert(
+      typeof phase.desc === "string" && phase.desc.length >= 25,
+      `Phase desc too short: "${phase.desc}"`,
+    );
 
     // Objective
-    assert(typeof phase.objective === "string" && phase.objective.length >= 20, `Phase objective too short: "${phase.objective}"`);
+    assert(
+      typeof phase.objective === "string" && phase.objective.length >= 20,
+      `Phase objective too short: "${phase.objective}"`,
+    );
 
     // Reason (Why)
-    assert(typeof phase.reason === "string" && phase.reason.length >= 20, `Phase reason too short: "${phase.reason}"`);
+    assert(
+      typeof phase.reason === "string" && phase.reason.length >= 20,
+      `Phase reason too short: "${phase.reason}"`,
+    );
 
     // Expected Outcome
-    assert(typeof phase.expectedOutcome === "string" && phase.expectedOutcome.length >= 20, `Phase outcome too short: "${phase.expectedOutcome}"`);
+    assert(
+      typeof phase.expectedOutcome === "string" && phase.expectedOutcome.length >= 20,
+      `Phase outcome too short: "${phase.expectedOutcome}"`,
+    );
 
     // Relevant Skill
-    assert(typeof phase.relevantSkill === "string" && phase.relevantSkill.length >= 3, `Phase relevantSkill missing or too short`);
+    assert(
+      typeof phase.relevantSkill === "string" && phase.relevantSkill.length >= 3,
+      `Phase relevantSkill missing or too short`,
+    );
 
     // Priority
-    assert(["Critical", "High", "Medium"].includes(phase.priority), `Invalid priority: ${phase.priority}`);
+    assert(
+      ["Critical", "High", "Medium"].includes(phase.priority),
+      `Invalid priority: ${phase.priority}`,
+    );
 
     // Estimated Effort
-    assert(typeof phase.estimatedEffort === "string" && (phase.estimatedEffort.includes("week") || phase.estimatedEffort.includes("hr")), `Effort must specify weeks/hours: "${phase.estimatedEffort}"`);
+    assert(
+      typeof phase.estimatedEffort === "string" &&
+        (phase.estimatedEffort.includes("week") || phase.estimatedEffort.includes("hr")),
+      `Effort must specify weeks/hours: "${phase.estimatedEffort}"`,
+    );
 
     // Check absence of vague clichés
     const combinedText = `${phase.title} ${phase.desc} ${phase.objective}`.toLowerCase();
     for (const vague of VAGUE_PHRASES) {
-      assert(!combinedText.includes(vague), `Vague generic statement detected in phase: "${vague}" in "${phase.title}"`);
+      assert(
+        !combinedText.includes(vague),
+        `Vague generic statement detected in phase: "${vague}" in "${phase.title}"`,
+      );
     }
   }
 }
-console.log("✓ All phases strictly contain objective, reason, expected outcome, relevant skill, priority, and effort.");
-console.log("✓ Vague generic statements ('Keep learning', 'Build your network', etc.) are completely absent.\n");
+console.log(
+  "✓ All phases strictly contain objective, reason, expected outcome, relevant skill, priority, and effort.",
+);
+console.log(
+  "✓ Vague generic statements ('Keep learning', 'Build your network', etc.) are completely absent.\n",
+);
 
 // -------------------------------------------------------------------------
 // TEST 5: TIME & EFFORT ALLOCATION SENSITIVITY TO USER ARCHETYPE
@@ -249,9 +313,15 @@ const switcherProfile: Profile = {
 };
 
 const matchSwitcher = evaluateCareerMatch(switcherProfile, softwareEngineerCareer);
-const roadmapSwitcher = generatePersonalizedRoadmap(switcherProfile, softwareEngineerCareer, matchSwitcher);
+const roadmapSwitcher = generatePersonalizedRoadmap(
+  switcherProfile,
+  softwareEngineerCareer,
+  matchSwitcher,
+);
 
-const hasEveningTrack = roadmapSwitcher.some(p => p.estimatedEffort.includes("Evening") || p.estimatedEffort.includes("12 hrs/wk"));
+const hasEveningTrack = roadmapSwitcher.some(
+  (p) => p.estimatedEffort.includes("Evening") || p.estimatedEffort.includes("12 hrs/wk"),
+);
 assert(hasEveningTrack, "Career switcher profile should have evening/part-time pace calibration");
 
 console.log("✓ Switcher effort pacing verified:", roadmapSwitcher[0].estimatedEffort);

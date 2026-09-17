@@ -6,14 +6,16 @@ const CHALLENGES = [
     tag: "Direction",
     title: "Finding the right career fit",
     question: "Which careers genuinely match their unique strengths, traits, and values?",
-    detail: "Overcoming guesswork and generic tests to uncover deep, multidimensional compatibility.",
+    detail:
+      "Overcoming guesswork and generic tests to uncover deep, multidimensional compatibility.",
   },
   {
     number: "02",
     tag: "Skill Gaps",
     title: "Prioritizing the right capabilities",
     question: "Which high-value skills must they develop to become job-ready?",
-    detail: "Targeting high-priority deficits instead of getting overwhelmed by endless coursework.",
+    detail:
+      "Targeting high-priority deficits instead of getting overwhelmed by endless coursework.",
   },
   {
     number: "03",
@@ -27,7 +29,8 @@ const CHALLENGES = [
     tag: "Execution",
     title: "Structuring the journey forward",
     question: "How should they prepare systematically to achieve their target role?",
-    detail: "Transforming ambiguous ambitions into a clear Learn → Practice → Build → Prove roadmap.",
+    detail:
+      "Transforming ambiguous ambitions into a clear Learn → Practice → Build → Prove roadmap.",
   },
 ];
 
@@ -46,7 +49,8 @@ export function Storytelling() {
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed hover:text-foreground/90 transition-colors duration-300 cursor-default">
-            When planning for the future, ambitious individuals consistently face four critical uncertainties:
+            When planning for the future, ambitious individuals consistently face four critical
+            uncertainties:
           </p>
         </Reveal>
       </div>

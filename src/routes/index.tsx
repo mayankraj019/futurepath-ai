@@ -1,19 +1,29 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Hero } from "@/components/futurepath/Hero";
 import { Logo } from "@/components/futurepath/Logo";
 import { Storytelling } from "@/components/futurepath/Storytelling";
 import { Assessment } from "@/components/futurepath/Assessment";
 import { Results } from "@/components/futurepath/Results";
-import { EMPTY_PROFILE, type Profile } from "@/lib/futurepath/data";
+import { EMPTY_PROFILE, rankCareers, type Profile } from "@/lib/futurepath/data";
 import { useLocalStorage } from "@/lib/futurepath/storage";
+import { useAuth } from "@/lib/supabase/AuthContext";
+import {
+  loadOrMigrateUserCareerData,
+  saveUserCareerData,
+  saveRecommendationSnapshot,
+} from "@/lib/supabase/userDataService";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "FuturePath AI" },
-      { name: "description", content: "Find career paths, opportunities, and personalized growth plans tailored to your unique strengths, interests, and ambitions." },
+      {
+        name: "description",
+        content:
+          "Find career paths, opportunities, and personalized growth plans tailored to your unique strengths, interests, and ambitions.",
+      },
       { property: "og:title", content: "FuturePath AI" },
       { property: "og:description", content: "Discover the future that's right for you." },
     ],
@@ -22,14 +32,68 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { user, authenticated } = useAuth();
   const [profile, setProfile] = useLocalStorage<Profile>("fp:profile", EMPTY_PROFILE);
-  const [milestones, setMilestones] = useLocalStorage<boolean[]>("fp:milestones", [false,false,false,false,false,false]);
+  const [milestones, setMilestones] = useLocalStorage<boolean[]>("fp:milestones", [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ]);
   const [completed, setCompleted] = useLocalStorage<boolean>("fp:completed", false);
+  const [synced, setSynced] = useState(false);
 
   const resultsRef = useRef<HTMLDivElement>(null);
 
+  // Cloud sync & migration when authenticated
+  useEffect(() => {
+    if (!authenticated || !user?.id || synced) return;
+
+    let mounted = true;
+    loadOrMigrateUserCareerData(user.id, profile, milestones, completed).then((res) => {
+      if (!mounted) return;
+      setProfile(res.profile);
+      setMilestones(res.milestones);
+      setCompleted(res.completed);
+      setSynced(true);
+    });
+
+    return () => {
+      mounted = false;
+    };
+  }, [authenticated, user?.id, synced]);
+
+  const handleProfileChange = useCallback(
+    (newProfile: Profile) => {
+      setProfile(newProfile);
+      if (user?.id) {
+        saveUserCareerData(user.id, newProfile, milestones, completed);
+      }
+    },
+    [user?.id, milestones, completed, setProfile],
+  );
+
+  const handleMilestonesChange = useCallback(
+    (newMilestones: boolean[]) => {
+      setMilestones(newMilestones);
+      if (user?.id) {
+        saveUserCareerData(user.id, profile, newMilestones, completed);
+      }
+    },
+    [user?.id, profile, completed, setMilestones],
+  );
+
   const handleComplete = () => {
     setCompleted(true);
+    if (user?.id) {
+      saveUserCareerData(user.id, profile, milestones, true);
+      const ranked = rankCareers(profile);
+      if (ranked && ranked.length > 0) {
+        saveRecommendationSnapshot(user.id, ranked[0], ranked);
+      }
+    }
     setTimeout(() => {
       const el = document.getElementById("results") || resultsRef.current;
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -38,8 +102,10 @@ function Index() {
 
   useEffect(() => {
     if (completed) {
-      // give layout a tick
-      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      setTimeout(
+        () => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        80,
+      );
     }
   }, [completed]);
 
@@ -55,22 +121,35 @@ function Index() {
         }}
       />
       <Hero
-        onStart={() => document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })}
-        onExplore={() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }) ?? document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })}
+        onStart={() =>
+          document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })
+        }
+        onExplore={() =>
+          document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }) ??
+          document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })
+        }
       />
       <Storytelling />
-      <Assessment profile={profile} setProfile={setProfile} onComplete={handleComplete} />
+      <Assessment profile={profile} setProfile={handleProfileChange} onComplete={handleComplete} />
 
       {completed && (
         <div ref={resultsRef}>
           <Results
             profile={profile}
             milestones={milestones}
-            setMilestones={setMilestones}
+            setMilestones={handleMilestonesChange}
             onReset={() => {
               setProfile(EMPTY_PROFILE);
-              setMilestones([false,false,false,false,false,false]);
+              setMilestones([false, false, false, false, false, false]);
               setCompleted(false);
+              if (user?.id) {
+                saveUserCareerData(
+                  user.id,
+                  EMPTY_PROFILE,
+                  [false, false, false, false, false, false],
+                  false,
+                );
+              }
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           />
@@ -83,6 +162,7 @@ function Index() {
 }
 
 function Nav({ onDashboard }: { onDashboard: () => void }) {
+  const { user, authenticated, signOut } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -102,6 +182,9 @@ function Nav({ onDashboard }: { onDashboard: () => void }) {
     }
   };
 
+  const displayName =
+    (user?.user_metadata?.display_name as string) || user?.email?.split("@")[0] || "Explorer";
+
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 no-print transition-all duration-300 ${
@@ -119,27 +202,71 @@ function Nav({ onDashboard }: { onDashboard: () => void }) {
         </button>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-          <button onClick={() => go("story")} className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer">
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
+          <button
+            onClick={() => go("story")}
+            className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer"
+          >
             Why
           </button>
-          <button onClick={() => go("assessment")} className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer">
+          <button
+            onClick={() => go("assessment")}
+            className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer"
+          >
             Assessment
           </button>
-          <button onClick={onDashboard} className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer">
+          <button
+            onClick={onDashboard}
+            className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer"
+          >
             Dashboard
           </button>
-          <motion.button
-            whileHover={{ scale: 1.05, y: -1 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 450, damping: 22 }}
-            onClick={() => go("assessment")}
-            className="group relative rounded-full bg-white/10 hover:bg-white/20 text-foreground px-4 py-1.5 text-xs font-semibold border border-white/15 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(138,180,255,0.35)] cursor-pointer overflow-hidden"
-          >
-            <span className="relative z-10 flex items-center gap-1">
-              Start Assessment <span className="group-hover:translate-x-1 transition-transform duration-200">→</span>
-            </span>
-          </motion.button>
+
+          {authenticated ? (
+            <div className="flex items-center gap-4 pl-2 border-l border-white/15">
+              <Link
+                to="/app"
+                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10"
+              >
+                Workspace
+              </Link>
+              <button
+                onClick={() => signOut()}
+                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs"
+              >
+                Sign out
+              </button>
+              <div
+                title={user?.email || ""}
+                className="w-7 h-7 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-semibold text-primary uppercase select-none"
+              >
+                {displayName[0]}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4 pl-2 border-l border-white/15">
+              <Link
+                to="/login"
+                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold"
+              >
+                Sign In
+              </Link>
+              <motion.button
+                whileHover={{ scale: 1.05, y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 450, damping: 22 }}
+                onClick={() => go("assessment")}
+                className="group relative rounded-full bg-white/10 hover:bg-white/20 text-foreground px-4 py-1.5 text-xs font-semibold border border-white/15 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(138,180,255,0.35)] cursor-pointer overflow-hidden"
+              >
+                <span className="relative z-10 flex items-center gap-1">
+                  Start Assessment{" "}
+                  <span className="group-hover:translate-x-1 transition-transform duration-200">
+                    →
+                  </span>
+                </span>
+              </motion.button>
+            </div>
+          )}
         </nav>
 
         {/* Mobile menu button */}
@@ -150,9 +277,19 @@ function Nav({ onDashboard }: { onDashboard: () => void }) {
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             {mobileMenuOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             )}
           </svg>
         </button>
@@ -161,15 +298,49 @@ function Nav({ onDashboard }: { onDashboard: () => void }) {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-background/95 backdrop-blur-2xl border-b border-white/10 px-6 py-6 space-y-4 text-sm font-medium animate-in fade-in slide-in-from-top-2">
-          <button onClick={() => go("story")} className="block w-full text-left py-2 text-muted-foreground hover:text-foreground">
+          <button
+            onClick={() => go("story")}
+            className="block w-full text-left py-2 text-muted-foreground hover:text-foreground"
+          >
             Why
           </button>
-          <button onClick={() => go("assessment")} className="block w-full text-left py-2 text-muted-foreground hover:text-foreground">
+          <button
+            onClick={() => go("assessment")}
+            className="block w-full text-left py-2 text-muted-foreground hover:text-foreground"
+          >
             Assessment
           </button>
-          <button onClick={() => { setMobileMenuOpen(false); onDashboard(); }} className="block w-full text-left py-2 text-muted-foreground hover:text-foreground">
+          <button
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onDashboard();
+            }}
+            className="block w-full text-left py-2 text-muted-foreground hover:text-foreground"
+          >
             Dashboard
           </button>
+
+          {authenticated ? (
+            <>
+              <Link to="/app" className="block w-full text-left py-2 text-primary font-medium">
+                Open Workspace ({displayName})
+              </Link>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  signOut();
+                }}
+                className="block w-full text-left py-2 text-muted-foreground hover:text-foreground"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="block w-full text-left py-2 text-foreground font-medium">
+              Sign In
+            </Link>
+          )}
+
           <button
             onClick={() => go("assessment")}
             className="w-full text-center rounded-full bg-accent text-accent-foreground py-2.5 text-xs font-semibold"

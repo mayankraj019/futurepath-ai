@@ -52,18 +52,68 @@ export const EMPTY_PROFILE: Profile = {
   goals: [],
 };
 
-export const STREAMS = ["Science","Commerce","Arts","Engineering","Medical","Law","Business","Other"];
-export const INTERESTS = ["Technology","Healthcare","Business","Finance","Education","Research","Writing","Design","Marketing","Law","Media","Sports","Leadership","Entrepreneurship"];
-export const TRAITS = ["Creative","Analytical","Problem Solver","Leader","Communicator","Organized","Innovative","Empathetic","Strategic","Independent"];
-export const WORK_PREFS = ["Remote","Hybrid","Office","Field Work","Flexible"];
-export const GOALS = ["High Income","Creativity","Impact","Stability","Leadership","Freedom","Innovation","Work-Life Balance"];
-export const AGE_RANGES = ["Under 18","18–24","25–34","35–44","45+"];
-export const EDU_LEVELS = ["High School","Undergraduate","Graduate","Postgraduate","Self-Taught"];
+export const STREAMS = [
+  "Science",
+  "Commerce",
+  "Arts",
+  "Engineering",
+  "Medical",
+  "Law",
+  "Business",
+  "Other",
+];
+export const INTERESTS = [
+  "Technology",
+  "Healthcare",
+  "Business",
+  "Finance",
+  "Education",
+  "Research",
+  "Writing",
+  "Design",
+  "Marketing",
+  "Law",
+  "Media",
+  "Sports",
+  "Leadership",
+  "Entrepreneurship",
+];
+export const TRAITS = [
+  "Creative",
+  "Analytical",
+  "Problem Solver",
+  "Leader",
+  "Communicator",
+  "Organized",
+  "Innovative",
+  "Empathetic",
+  "Strategic",
+  "Independent",
+];
+export const WORK_PREFS = ["Remote", "Hybrid", "Office", "Field Work", "Flexible"];
+export const GOALS = [
+  "High Income",
+  "Creativity",
+  "Impact",
+  "Stability",
+  "Leadership",
+  "Freedom",
+  "Innovation",
+  "Work-Life Balance",
+];
+export const AGE_RANGES = ["Under 18", "18–24", "25–34", "35–44", "45+"];
+export const EDU_LEVELS = [
+  "High School",
+  "Undergraduate",
+  "Graduate",
+  "Postgraduate",
+  "Self-Taught",
+];
 
 export function profileCompleteness(p: Profile): number {
   const fields = [p.name, p.ageRange, p.education, p.stream, p.workPref];
   const filled = fields.filter(Boolean).length;
-  const lists = [p.interests, p.traits, p.goals].filter(l => l && l.length > 0).length;
+  const lists = [p.interests, p.traits, p.goals].filter((l) => l && l.length > 0).length;
   return Math.round(((filled + lists) / 8) * 100);
 }
 

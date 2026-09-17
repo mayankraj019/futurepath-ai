@@ -97,7 +97,7 @@ export function sanitizeStoredValue<T>(key: string, rawValue: unknown, fallback:
 export function useLocalStorage<T>(
   key: string,
   initial: T,
-  customValidator?: (raw: unknown, fallback: T) => T
+  customValidator?: (raw: unknown, fallback: T) => T,
 ) {
   const [value, setValue] = useState<T>(initial);
   const [hydrated, setHydrated] = useState(false);
@@ -118,7 +118,9 @@ export function useLocalStorage<T>(
           setValue(sanitized);
         } catch {
           // Corrupted JSON in localStorage: recover with initial fallback
-          console.warn(`[FuturePath Storage] Corrupted JSON in localStorage key "${key}". Resetting to fallback.`);
+          console.warn(
+            `[FuturePath Storage] Corrupted JSON in localStorage key "${key}". Resetting to fallback.`,
+          );
           setValue(initial);
         }
       }

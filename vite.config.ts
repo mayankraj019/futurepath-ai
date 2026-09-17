@@ -25,16 +25,16 @@ export default defineConfig({
         behavior: "error",
         client: {
           files: ["**/server/**"],
-          specifiers: ["server-only"]
-        }
-      }
+          specifiers: ["server-only"],
+        },
+      },
     }),
     viteReact(),
     componentTagger ? componentTagger() : null,
   ].filter(Boolean),
   resolve: {
     alias: {
-      "@": `${process.cwd()}/src`
+      "@": `${process.cwd()}/src`,
     },
     dedupe: [
       "react",
@@ -42,11 +42,11 @@ export default defineConfig({
       "react/jsx-runtime",
       "react/jsx-dev-runtime",
       "@tanstack/react-query",
-      "@tanstack/query-core"
-    ]
+      "@tanstack/query-core",
+    ],
   },
   css: {
-    transformer: "lightningcss"
+    transformer: "lightningcss",
   },
   server: {
     host: "::",
@@ -54,8 +54,8 @@ export default defineConfig({
     watch: {
       awaitWriteFinish: {
         stabilityThreshold: 1000,
-        pollInterval: 100
-      }
-    }
-  }
+        pollInterval: 100,
+      },
+    },
+  },
 });

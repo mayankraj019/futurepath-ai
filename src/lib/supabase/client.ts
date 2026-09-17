@@ -1,0 +1,111 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./types";
+
+// Environment variable resolution safe across Vite, Node.js (tsx), and SSR
+function getEnvVar(name: string): string {
+  if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env[name]) {
+    return import.meta.env[name] as string;
+  }
+  if (typeof process !== "undefined" && process.env && process.env[name]) {
+    return process.env[name] as string;
+  }
+  return "";
+}
+
+const supabaseUrl = getEnvVar("VITE_SUPABASE_URL");
+const supabaseAnonKey = getEnvVar("VITE_SUPABASE_ANON_KEY");
+
+/**
+ * Checks if valid Supabase configuration is present.
+ */
+export function isSupabaseConfigured(): boolean {
+  return (
+    typeof supabaseUrl === "string" &&
+    supabaseUrl.length > 0 &&
+    !supabaseUrl.includes("your-project-id") &&
+    typeof supabaseAnonKey === "string" &&
+    supabaseAnonKey.length > 0 &&
+    !supabaseAnonKey.includes("your-supabase-anon-key")
+  );
+}
+
+// SSR-safe client singleton
+let clientInstance: SupabaseClient<Database> | null = null;
+
+export function getSupabaseClient(): SupabaseClient<Database> {
+  if (clientInstance) return clientInstance;
+
+  // Gracefully provide a dummy URL / Key during SSR or pre-config if env is unset
+  const validUrl = isSupabaseConfigured()
+    ? supabaseUrl
+    : "https://placeholder-futurepath.supabase.co";
+  const validKey = isSupabaseConfigured() ? supabaseAnonKey : "placeholder-key";
+
+  clientInstance = createClient<Database>(validUrl, validKey, {
+    auth: {
+      persistSession: typeof window !== "undefined",
+      autoRefreshToken: typeof window !== "undefined",
+      detectSessionInUrl: typeof window !== "undefined",
+      flowType: "pkce",
+    },
+  });
+
+  return clientInstance;
+}
+
+export const supabase = getSupabaseClient();
+
+/**
+ * Normalizes and translates Supabase error responses into concise, user-friendly messages.
+ */
+export function formatAuthError(error: unknown): string {
+  if (!error) return "An unexpected error occurred. Please try again.";
+
+  if (typeof error === "string") return error;
+
+  const errObj = error as {
+    message?: string;
+    error_description?: string;
+    code?: string;
+    status?: number;
+  };
+  const rawMsg = (errObj.message || errObj.error_description || "").toLowerCase();
+
+  if (rawMsg.includes("invalid login credentials") || rawMsg.includes("invalid_grant")) {
+    return "Invalid email or password. Please verify your credentials.";
+  }
+
+  if (rawMsg.includes("email not confirmed")) {
+    return "Please confirm your email address before signing in. Check your inbox for the confirmation link.";
+  }
+
+  if (rawMsg.includes("user already registered") || rawMsg.includes("already registered")) {
+    return "An account with this email address already exists. Try signing in instead.";
+  }
+
+  if (rawMsg.includes("password should be at least") || rawMsg.includes("weak_password")) {
+    return "Password must be at least 6 characters long.";
+  }
+
+  if (rawMsg.includes("rate limit") || rawMsg.includes("too many requests")) {
+    return "Too many requests. Please wait a moment before trying again.";
+  }
+
+  if (
+    rawMsg.includes("fetch") ||
+    rawMsg.includes("network") ||
+    rawMsg.includes("failed to fetch")
+  ) {
+    return "Network connection issue. Please check your internet connection.";
+  }
+
+  if (rawMsg.includes("token has expired") || rawMsg.includes("otp_expired")) {
+    return "The password reset link has expired or has already been used. Please request a new one.";
+  }
+
+  if (!isSupabaseConfigured()) {
+    return "Supabase credentials are not configured yet. Please add your VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.";
+  }
+
+  return errObj.message || "An unexpected error occurred. Please try again.";
+}

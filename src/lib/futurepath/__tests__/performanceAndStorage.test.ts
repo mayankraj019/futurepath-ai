@@ -9,16 +9,8 @@
  * 5. Elimination of redundant upstream calculations
  */
 
-import {
-  sanitizeProfile,
-  sanitizeMilestones,
-  sanitizeStoredValue,
-} from "../storage.ts";
-import {
-  rankCareers,
-  CAREERS,
-  type Profile,
-} from "../recommendationEngine.ts";
+import { sanitizeProfile, sanitizeMilestones, sanitizeStoredValue } from "../storage.ts";
+import { rankCareers, CAREERS, type Profile } from "../recommendationEngine.ts";
 import { EMPTY_PROFILE } from "../data.ts";
 import { generatePersonalizedRoadmap } from "../roadmapEngine.ts";
 import { getPersonalizedLearningRecommendations } from "../learningEngine.ts";
@@ -39,15 +31,24 @@ console.log("--- 1. Testing Storage Resilience & Fallbacks ---");
 // Test corrupted / invalid inputs
 const corrupted1 = null;
 const sanitized1 = sanitizeProfile(corrupted1, EMPTY_PROFILE);
-assert(sanitized1.name === "" && sanitized1.stream === "", "Null raw profile safely falls back to EMPTY_PROFILE");
+assert(
+  sanitized1.name === "" && sanitized1.stream === "",
+  "Null raw profile safely falls back to EMPTY_PROFILE",
+);
 
 const corrupted2 = "random string that is not an object";
 const sanitized2 = sanitizeProfile(corrupted2, EMPTY_PROFILE);
-assert(sanitized2.name === "" && sanitized2.stream === "", "Primitive raw profile safely falls back to EMPTY_PROFILE");
+assert(
+  sanitized2.name === "" && sanitized2.stream === "",
+  "Primitive raw profile safely falls back to EMPTY_PROFILE",
+);
 
 const corrupted3 = [1, 2, 3]; // array instead of object
 const sanitized3 = sanitizeProfile(corrupted3, EMPTY_PROFILE);
-assert(sanitized3.name === "" && sanitized3.stream === "", "Array raw profile safely falls back to EMPTY_PROFILE");
+assert(
+  sanitized3.name === "" && sanitized3.stream === "",
+  "Array raw profile safely falls back to EMPTY_PROFILE",
+);
 
 // Test partial/legacy profile with missing fields and bad types
 const legacyProfile = {
@@ -61,27 +62,51 @@ const sanitizedLegacy = sanitizeProfile(legacyProfile, EMPTY_PROFILE);
 assert(sanitizedLegacy.name === "Sarah Chen", "Trims strings properly");
 assert(sanitizedLegacy.stream === "Science", "Preserves valid fields");
 assert(sanitizedLegacy.education === "", "Defaults missing fields gracefully");
-assert(sanitizedLegacy.interests.length === 0, "Recovers from non-array interests without crashing");
-assert(sanitizedLegacy.traits.length === 2, "Filters non-string or empty elements from string arrays");
-assert(sanitizedLegacy.traits[0] === "Analytical" && sanitizedLegacy.traits[1] === "Problem Solver", "Cleansed traits array items");
+assert(
+  sanitizedLegacy.interests.length === 0,
+  "Recovers from non-array interests without crashing",
+);
+assert(
+  sanitizedLegacy.traits.length === 2,
+  "Filters non-string or empty elements from string arrays",
+);
+assert(
+  sanitizedLegacy.traits[0] === "Analytical" && sanitizedLegacy.traits[1] === "Problem Solver",
+  "Cleansed traits array items",
+);
 console.log("✓ Schema validation successfully recovers corrupted and legacy profile payloads");
 
 // Test Milestones validation
 const validMilestones = [true, false, true, false, false, false];
-assert(sanitizeMilestones(validMilestones, [false, false, false, false, false, false]).length === 6, "Valid milestones preserved");
+assert(
+  sanitizeMilestones(validMilestones, [false, false, false, false, false, false]).length === 6,
+  "Valid milestones preserved",
+);
 
 const corruptedMilestones1 = "not an array";
 const fallbackMilestones = [false, false, false, false, false, false];
 const recovered1 = sanitizeMilestones(corruptedMilestones1, fallbackMilestones);
-assert(recovered1.length === 6 && recovered1.every(m => m === false), "Corrupted milestones recovers to 6-element boolean array");
+assert(
+  recovered1.length === 6 && recovered1.every((m) => m === false),
+  "Corrupted milestones recovers to 6-element boolean array",
+);
 
 const truncatedMilestones = [true, true]; // short array
 const recovered2 = sanitizeMilestones(truncatedMilestones, fallbackMilestones);
-assert(recovered2.length === 6 && recovered2[0] === true && recovered2[1] === true && recovered2[2] === false, "Truncated milestones expands safely to 6 booleans");
+assert(
+  recovered2.length === 6 &&
+    recovered2[0] === true &&
+    recovered2[1] === true &&
+    recovered2[2] === false,
+  "Truncated milestones expands safely to 6 booleans",
+);
 console.log("✓ Milestones schema sanitizer strictly enforces 6-phase boolean array");
 
 // Test generic sanitizeStoredValue
-assert(sanitizeStoredValue("fp:completed", "truthy string", false) === true, "Coerces boolean for completion flag");
+assert(
+  sanitizeStoredValue("fp:completed", "truthy string", false) === true,
+  "Coerces boolean for completion flag",
+);
 assert(sanitizeStoredValue("unknown:number", 42, 0) === 42, "Preserves valid numbers");
 assert(sanitizeStoredValue("unknown:number", NaN, 0) === 0, "Recovers NaN to default fallback");
 console.log("✓ sanitizeStoredValue handles edge cases across key types");
@@ -115,10 +140,16 @@ console.log(`✓ Primary ranking pass computed in ${(endScoring - startScoring).
 
 // Stage 2: Direct Readiness Consumption (Zero duplicate score calculations)
 const readinessScore = top.readiness;
-assert(typeof readinessScore === "number" && readinessScore >= 0 && readinessScore <= 100, "Readiness is valid percentage");
+assert(
+  typeof readinessScore === "number" && readinessScore >= 0 && readinessScore <= 100,
+  "Readiness is valid percentage",
+);
 
 // Stage 3: Skill Gaps
-assert(Array.isArray(top.skillGaps) && top.skillGaps.length > 0, "Skill gaps present in match result");
+assert(
+  Array.isArray(top.skillGaps) && top.skillGaps.length > 0,
+  "Skill gaps present in match result",
+);
 assert(Array.isArray(top.criticalGaps), "Critical gaps identified in match result");
 
 // Stage 4: Personalized Roadmap
@@ -134,12 +165,20 @@ const learning = getPersonalizedLearningRecommendations(testProfile, top.career,
 const endResources = performance.now();
 assert(learning.courses.length > 0, "Courses recommended");
 assert(learning.projects.length > 0, "Projects recommended");
-console.log(`✓ Personalized learning curriculum generated in ${(endResources - startResources).toFixed(2)}ms`);
+console.log(
+  `✓ Personalized learning curriculum generated in ${(endResources - startResources).toFixed(2)}ms`,
+);
 
 // Total pipeline execution benchmark
-const totalPipelineTime = (endScoring - startScoring) + (endRoadmap - startRoadmap) + (endResources - startResources);
-console.log(`✓ Full end-to-end pipeline execution time: ${totalPipelineTime.toFixed(2)}ms (budget: < 50ms)`);
-assert(totalPipelineTime < 50, `Pipeline execution must be under 50ms, took ${totalPipelineTime.toFixed(2)}ms`);
+const totalPipelineTime =
+  endScoring - startScoring + (endRoadmap - startRoadmap) + (endResources - startResources);
+console.log(
+  `✓ Full end-to-end pipeline execution time: ${totalPipelineTime.toFixed(2)}ms (budget: < 50ms)`,
+);
+assert(
+  totalPipelineTime < 50,
+  `Pipeline execution must be under 50ms, took ${totalPipelineTime.toFixed(2)}ms`,
+);
 
 // -------------------------------------------------------------------------
 // 3. CACHE STABILITY UNDER PRESENTATION & MILESTONE MUTATIONS

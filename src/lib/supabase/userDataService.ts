@@ -1,0 +1,245 @@
+import { supabase, isSupabaseConfigured } from "./client";
+import {
+  type CareerProfileRow,
+  type RecommendationSnapshotRow,
+  rowToProfile,
+  profileToRowPayload,
+} from "./types";
+import { EMPTY_PROFILE, type Profile, type CareerMatchResult } from "../futurepath/data";
+import { sanitizeProfile, sanitizeMilestones } from "../futurepath/storage";
+
+export interface SyncResult {
+  profile: Profile;
+  milestones: boolean[];
+  completed: boolean;
+  migratedFromLocal: boolean;
+}
+
+/**
+ * Checks if a profile has meaningful user-entered data.
+ */
+export function hasProfileData(p: Profile): boolean {
+  return Boolean(
+    (p.name && p.name.trim().length > 0) ||
+    p.stream ||
+    p.education ||
+    p.workPref ||
+    (p.interests && p.interests.length > 0) ||
+    (p.traits && p.traits.length > 0) ||
+    (p.goals && p.goals.length > 0),
+  );
+}
+
+/**
+ * Loads or initializes user career data from Supabase, handling migration from localStorage.
+ *
+ * Rules:
+ * 1. Database profile ALWAYS takes precedence if it exists.
+ * 2. If no database profile exists but localStorage has data, migrate local data to Supabase.
+ * 3. If neither exists, initialize default empty state.
+ */
+export async function loadOrMigrateUserCareerData(
+  userId: string,
+  localProfile: Profile,
+  localMilestones: boolean[],
+  localCompleted: boolean,
+): Promise<SyncResult> {
+  if (!isSupabaseConfigured()) {
+    // If Supabase is not yet configured, gracefully use localStorage state
+    return {
+      profile: localProfile,
+      milestones: localMilestones,
+      completed: localCompleted,
+      migratedFromLocal: false,
+    };
+  }
+
+  try {
+    // Step 1: Query database for existing career_profiles record
+    const { data: dbRow, error } = await supabase
+      .from("career_profiles")
+      .select("*")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (error) {
+      console.warn("[FuturePath Auth] Failed to fetch career profile from database:", error);
+      return {
+        profile: localProfile,
+        milestones: localMilestones,
+        completed: localCompleted,
+        migratedFromLocal: false,
+      };
+    }
+
+    // Scenario A: Database profile exists -> Database is the absolute source of truth
+    if (dbRow) {
+      const sanitized = sanitizeProfile(
+        {
+          name: dbRow.name,
+          ageRange: dbRow.age_range,
+          education: dbRow.education,
+          stream: dbRow.stream,
+          interests: dbRow.interests,
+          traits: dbRow.traits,
+          workPref: dbRow.work_preferences,
+          goals: dbRow.goals,
+        },
+        EMPTY_PROFILE,
+      );
+
+      const milestones = sanitizeMilestones(dbRow.milestones, [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+      ]);
+      const completed = Boolean(dbRow.completed);
+
+      return {
+        profile: sanitized,
+        milestones,
+        completed,
+        migratedFromLocal: false,
+      };
+    }
+
+    // Scenario B: No database profile exists. Check if local profile has data to migrate.
+    const hasLocal = hasProfileData(localProfile);
+    const profileToSave = hasLocal ? localProfile : EMPTY_PROFILE;
+    const milestonesToSave =
+      localMilestones.length === 6 ? localMilestones : [false, false, false, false, false, false];
+    const completedToSave = Boolean(localCompleted);
+
+    const payload = profileToRowPayload(userId, profileToSave, milestonesToSave, completedToSave);
+
+    const { error: insertError } = await supabase.from("career_profiles").insert(payload);
+
+    if (insertError) {
+      console.warn("[FuturePath Auth] Failed to persist initial profile to database:", insertError);
+    }
+
+    return {
+      profile: profileToSave,
+      milestones: milestonesToSave,
+      completed: completedToSave,
+      migratedFromLocal: hasLocal,
+    };
+  } catch (err) {
+    console.warn("[FuturePath Auth] Error during career data sync:", err);
+    return {
+      profile: localProfile,
+      milestones: localMilestones,
+      completed: localCompleted,
+      migratedFromLocal: false,
+    };
+  }
+}
+
+/**
+ * Persists the career profile to Supabase Postgres.
+ */
+export async function saveUserCareerData(
+  userId: string,
+  profile: Profile,
+  milestones: boolean[],
+  completed: boolean,
+): Promise<boolean> {
+  if (!isSupabaseConfigured() || !userId) return false;
+
+  try {
+    const payload = profileToRowPayload(userId, profile, milestones, completed);
+
+    const { error } = await supabase
+      .from("career_profiles")
+      .upsert(payload, { onConflict: "user_id" });
+
+    if (error) {
+      console.warn("[FuturePath Auth] Failed to save career profile:", error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn("[FuturePath Auth] Exception while saving career profile:", err);
+    return false;
+  }
+}
+
+/**
+ * Saves an immutable recommendation snapshot to Supabase.
+ */
+export async function saveRecommendationSnapshot(
+  userId: string,
+  topMatch: CareerMatchResult,
+  rankedList: CareerMatchResult[],
+  engineVersion = "v2.4",
+): Promise<boolean> {
+  if (!isSupabaseConfigured() || !userId || !topMatch) return false;
+
+  try {
+    const payload: Omit<RecommendationSnapshotRow, "id" | "created_at"> = {
+      user_id: userId,
+      career_id: topMatch.career.id,
+      career_name: topMatch.career.name,
+      fit_score: topMatch.score,
+      readiness_score: topMatch.readiness ?? 50,
+      engine_version: engineVersion,
+      snapshot_data: {
+        topMatch: {
+          career: topMatch.career,
+          score: topMatch.score,
+          readiness: topMatch.readiness,
+          contradictionCount: topMatch.contradictionCount,
+          dimensionScores: topMatch.dimensionScores,
+          realWorldPrediction: topMatch.realWorldPrediction,
+        },
+        topThreeCareers: rankedList.slice(0, 3).map((m) => ({
+          id: m.career.id,
+          name: m.career.name,
+          score: m.score,
+          readiness: m.readiness,
+        })),
+        recordedAt: new Date().toISOString(),
+      },
+    };
+
+    const { error } = await supabase.from("recommendation_snapshots").insert(payload);
+
+    if (error) {
+      console.warn("[FuturePath Auth] Failed to save recommendation snapshot:", error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn("[FuturePath Auth] Exception saving recommendation snapshot:", err);
+    return false;
+  }
+}
+
+/**
+ * Fetches historical recommendation snapshots for the authenticated user.
+ */
+export async function getRecommendationSnapshots(
+  userId: string,
+): Promise<RecommendationSnapshotRow[]> {
+  if (!isSupabaseConfigured() || !userId) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from("recommendation_snapshots")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (error) {
+      console.warn("[FuturePath Auth] Failed to fetch snapshots:", error);
+      return [];
+    }
+    return data || [];
+  } catch {
+    return [];
+  }
+}

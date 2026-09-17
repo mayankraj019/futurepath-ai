@@ -30,7 +30,6 @@ export function CosmicBackground() {
       {/* Deep space base — deeper for stronger contrast */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(5,8,18,1)_0%,_rgba(1,2,6,1)_100%)]" />
 
-
       {/* === TOP-RIGHT LIGHT SOURCE — softened === */}
 
       {/* L1: Far atmospheric bloom */}
@@ -113,8 +112,7 @@ export function CosmicBackground() {
             "linear-gradient(180deg, rgba(200,220,255,0.18) 0%, rgba(160,180,255,0.08) 30%, transparent 65%)",
 
           filter: "blur(44px)",
-          maskImage:
-            "linear-gradient(180deg, black 0%, rgba(0,0,0,0.55) 40%, transparent 80%)",
+          maskImage: "linear-gradient(180deg, black 0%, rgba(0,0,0,0.55) 40%, transparent 80%)",
           mixBlendMode: "screen",
           willChange: "transform, opacity",
         }}
@@ -179,21 +177,17 @@ export function CosmicBackground() {
         className="absolute inset-0 opacity-[0.04]"
         style={{
           y: dustY,
-          backgroundImage:
-            "radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1px)",
+          backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1px)",
           backgroundSize: "120px 120px",
         }}
       />
-
 
       {/* Vignette */}
       <div
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.55) 100%)",
+          background: "radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.55) 100%)",
         }}
-
       />
     </div>
   );

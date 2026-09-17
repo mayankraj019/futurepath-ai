@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import logoSrc from "@/assets/logo.png";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CosmicBackground } from "@/components/futurepath/CosmicBackground";
+import { AuthProvider } from "@/lib/supabase/AuthContext";
 
 function NotFoundComponent() {
   return (
@@ -80,7 +81,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "FuturePath AI" },
-      { name: "description", content: "FuturePath AI helps you discover careers, identify skill gaps, and build a personalized roadmap for your future." },
+      {
+        name: "description",
+        content:
+          "FuturePath AI helps you discover careers, identify skill gaps, and build a personalized roadmap for your future.",
+      },
       { name: "author", content: "FuturePath AI" },
       { property: "og:title", content: "FuturePath AI" },
       { property: "og:description", content: "Discover the future that's right for you." },
@@ -94,7 +99,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700;800&family=Google+Sans+Text:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700;800&family=Google+Sans+Text:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -122,9 +130,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CosmicBackground />
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthProvider>
+        <CosmicBackground />
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
