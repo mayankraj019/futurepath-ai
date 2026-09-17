@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import {
@@ -28,10 +28,12 @@ export function Assessment({
   profile,
   setProfile,
   onComplete,
+  onReset,
 }: {
   profile: Profile;
   setProfile: (p: Profile) => void;
   onComplete: () => void;
+  onReset?: () => void;
 }) {
   const { authenticated } = useAuth();
   const [step, setStep] = useState(0);
@@ -39,27 +41,33 @@ export function Assessment({
   const [showLoginModal, setShowLoginModal] = useState(false);
   const completeness = profileCompleteness(profile);
 
-  const toggle = (key: "interests" | "traits" | "goals", value: string) => {
-    if (!authenticated) {
-      setShowLoginModal(true);
-      return;
-    }
-    setAttempted(false);
-    const arr = profile[key];
-    setProfile({
-      ...profile,
-      [key]: arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value],
-    });
-  };
+  const toggle = useCallback(
+    (key: "interests" | "traits" | "goals", value: string) => {
+      if (!authenticated) {
+        setShowLoginModal(true);
+        return;
+      }
+      setAttempted(false);
+      const arr = profile[key];
+      setProfile({
+        ...profile,
+        [key]: arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value],
+      });
+    },
+    [authenticated, profile, setProfile],
+  );
 
-  const updateProfile = (patch: Partial<Profile>) => {
-    if (!authenticated) {
-      setShowLoginModal(true);
-      return;
-    }
-    setAttempted(false);
-    setProfile({ ...profile, ...patch });
-  };
+  const updateProfile = useCallback(
+    (patch: Partial<Profile>) => {
+      if (!authenticated) {
+        setShowLoginModal(true);
+        return;
+      }
+      setAttempted(false);
+      setProfile({ ...profile, ...patch });
+    },
+    [authenticated, profile, setProfile],
+  );
 
   const canProceed = (() => {
     switch (step) {
@@ -106,7 +114,7 @@ export function Assessment({
     }
   })();
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (!authenticated) {
       setShowLoginModal(true);
       return;
@@ -121,7 +129,7 @@ export function Assessment({
     } else {
       onComplete();
     }
-  };
+  }, [authenticated, canProceed, step, onComplete]);
 
   // Typeform & Linear-grade Keyboard Navigation
   useEffect(() => {
@@ -177,7 +185,7 @@ export function Assessment({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [step, canProceed, profile]);
+  }, [authenticated, handleNext, step, toggle, updateProfile]);
 
   return (
     <div id="assessment" className="relative py-24 md:py-32">
@@ -325,7 +333,11 @@ export function Assessment({
                 <button
                   type="button"
                   onClick={() => {
-                    setProfile(EMPTY_PROFILE);
+                    if (onReset) {
+                      onReset();
+                    } else {
+                      setProfile(EMPTY_PROFILE);
+                    }
                     setAttempted(false);
                     setStep(0);
                   }}

@@ -63,6 +63,7 @@ function Index() {
     return () => {
       mounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, user?.id, synced]);
 
   const handleProfileChange = useCallback(
@@ -84,6 +85,16 @@ function Index() {
     },
     [user?.id, profile, completed, setMilestones],
   );
+
+  const handleReset = useCallback(() => {
+    setProfile(EMPTY_PROFILE);
+    setMilestones([false, false, false, false, false, false]);
+    setCompleted(false);
+    if (user?.id) {
+      saveUserCareerData(user.id, EMPTY_PROFILE, [false, false, false, false, false, false], false);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [user?.id, setProfile, setMilestones, setCompleted]);
 
   const handleComplete = () => {
     setCompleted(true);
@@ -130,7 +141,12 @@ function Index() {
         }
       />
       <Storytelling />
-      <Assessment profile={profile} setProfile={handleProfileChange} onComplete={handleComplete} />
+      <Assessment
+        profile={profile}
+        setProfile={handleProfileChange}
+        onComplete={handleComplete}
+        onReset={handleReset}
+      />
 
       {completed && (
         <div ref={resultsRef}>
@@ -138,20 +154,7 @@ function Index() {
             profile={profile}
             milestones={milestones}
             setMilestones={handleMilestonesChange}
-            onReset={() => {
-              setProfile(EMPTY_PROFILE);
-              setMilestones([false, false, false, false, false, false]);
-              setCompleted(false);
-              if (user?.id) {
-                saveUserCareerData(
-                  user.id,
-                  EMPTY_PROFILE,
-                  [false, false, false, false, false, false],
-                  false,
-                );
-              }
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
+            onReset={handleReset}
           />
         </div>
       )}

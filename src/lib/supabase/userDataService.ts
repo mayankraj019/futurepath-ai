@@ -19,15 +19,16 @@ export interface SyncResult {
  * Checks if a profile has meaningful user-entered data.
  */
 export function hasProfileData(p: Profile): boolean {
-  return Boolean(
-    (p.name && p.name.trim().length > 0) ||
+  const hasCoreIdentity = Boolean(p.name && p.name.trim().length > 0);
+  const hasSubstantiveChoices = Boolean(
+    p.ageRange ||
     p.stream ||
-    p.education ||
-    p.workPref ||
     (p.interests && p.interests.length > 0) ||
     (p.traits && p.traits.length > 0) ||
     (p.goals && p.goals.length > 0),
   );
+
+  return hasCoreIdentity || hasSubstantiveChoices;
 }
 
 /**
@@ -97,6 +98,16 @@ export async function loadOrMigrateUserCareerData(
         false,
       ]);
       const completed = Boolean(dbRow.completed);
+
+      // If database had an orphaned education level on an otherwise blank profile,
+      // clean it up in the database so it never comes back.
+      if (dbRow.education && !sanitized.education && !completed) {
+        supabase
+          .from("career_profiles")
+          .update({ education: "" })
+          .eq("user_id", userId)
+          .then(() => {});
+      }
 
       return {
         profile: sanitized,

@@ -1884,7 +1884,7 @@ export function evaluateCareerMatch(profile: Profile, career: Career): CareerMat
 
   const totalActiveWeight = Object.values(rawWeights).reduce((sum, w) => sum + w, 0);
 
-  const activeWeights: Record<keyof DimensionScores, number> = {} as any;
+  const activeWeights = {} as Record<keyof DimensionScores, number>;
   let weightedCareerFit = 0;
 
   if (totalActiveWeight > 0) {

@@ -65,15 +65,35 @@ export type Database = {
  */
 export function rowToProfile(row: CareerProfileRow | null | undefined, fallback: Profile): Profile {
   if (!row) return fallback;
+  const name = typeof row.name === "string" ? row.name.trim() : fallback.name;
+  const ageRange = typeof row.age_range === "string" ? row.age_range.trim() : fallback.ageRange;
+  const stream = typeof row.stream === "string" ? row.stream.trim() : fallback.stream;
+  const interests = Array.isArray(row.interests) ? row.interests : fallback.interests;
+  const traits = Array.isArray(row.traits) ? row.traits : fallback.traits;
+  const goals = Array.isArray(row.goals) ? row.goals : fallback.goals;
+  let education = typeof row.education === "string" ? row.education.trim() : fallback.education;
+
+  // Prevent orphaned education level from persisting when profile is unstarted/blank
+  if (
+    !name &&
+    !ageRange &&
+    !stream &&
+    interests.length === 0 &&
+    traits.length === 0 &&
+    goals.length === 0
+  ) {
+    education = "";
+  }
+
   return {
-    name: typeof row.name === "string" ? row.name : fallback.name,
-    ageRange: typeof row.age_range === "string" ? row.age_range : fallback.ageRange,
-    education: typeof row.education === "string" ? row.education : fallback.education,
-    stream: typeof row.stream === "string" ? row.stream : fallback.stream,
-    interests: Array.isArray(row.interests) ? row.interests : fallback.interests,
-    traits: Array.isArray(row.traits) ? row.traits : fallback.traits,
+    name,
+    ageRange,
+    education,
+    stream,
+    interests,
+    traits,
     workPref: typeof row.work_preferences === "string" ? row.work_preferences : fallback.workPref,
-    goals: Array.isArray(row.goals) ? row.goals : fallback.goals,
+    goals,
   };
 }
 

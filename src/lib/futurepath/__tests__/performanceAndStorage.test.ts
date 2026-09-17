@@ -74,6 +74,14 @@ assert(
   sanitizedLegacy.traits[0] === "Analytical" && sanitizedLegacy.traits[1] === "Problem Solver",
   "Cleansed traits array items",
 );
+
+// Test orphaned education level on unstarted profile
+const orphanedEduProfile = { education: "High School" };
+const sanitizedOrphan = sanitizeProfile(orphanedEduProfile, EMPTY_PROFILE);
+assert(
+  sanitizedOrphan.education === "",
+  "Orphaned education on blank profile safely clears to empty string",
+);
 console.log("✓ Schema validation successfully recovers corrupted and legacy profile payloads");
 
 // Test Milestones validation

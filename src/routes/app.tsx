@@ -71,6 +71,7 @@ function AuthenticatedApp() {
     return () => {
       mounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, user?.id, synced]);
 
   // Save changes to Supabase Postgres (debounced)
@@ -262,6 +263,7 @@ function AuthenticatedApp() {
           profile={localProfile}
           setProfile={handleProfileChange}
           onComplete={handleComplete}
+          onReset={handleReset}
         />
 
         {localCompleted && (

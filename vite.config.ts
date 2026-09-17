@@ -4,13 +4,15 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
+import type { PluginOption } from "vite";
+
 // Dynamically check if we are in development and if componentTagger is available
-let componentTagger: any = null;
+let componentTagger: (() => PluginOption) | null = null;
 if (process.env.NODE_ENV === "development") {
   try {
     const tagger = await import("lovable-tagger");
     componentTagger = tagger.componentTagger;
-  } catch (e) {
+  } catch {
     // ignore
   }
 }

@@ -166,6 +166,10 @@ console.log("✓ Row serialization and deserialization retains 100% data fidelit
 console.log("\n--- 4. Migration & Conflict Resolution Strategy ---");
 
 assert(hasProfileData(EMPTY_PROFILE) === false, "EMPTY_PROFILE detected as having no data");
+assert(
+  hasProfileData({ ...EMPTY_PROFILE, education: "High School" }) === false,
+  "Orphaned education without user identity is detected as having no data",
+);
 assert(hasProfileData(testProfile) === true, "Populated profile detected as having data");
 
 // Scenario A: DB record exists -> DB is source of truth, overrides local storage

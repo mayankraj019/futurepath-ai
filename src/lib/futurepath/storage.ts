@@ -32,15 +32,37 @@ export function sanitizeProfile(raw: unknown, fallback: Profile): Profile {
     return val.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
   };
 
+  const name = sanitizeString(obj.name, fallback.name);
+  const ageRange = sanitizeString(obj.ageRange, fallback.ageRange);
+  let education = sanitizeString(obj.education, fallback.education);
+  const stream = sanitizeString(obj.stream, fallback.stream);
+  const interests = sanitizeStringArray(obj.interests);
+  const traits = sanitizeStringArray(obj.traits);
+  const workPref = sanitizeString(obj.workPref, fallback.workPref);
+  const goals = sanitizeStringArray(obj.goals);
+
+  // If a profile has no identifying name, age range, stream, or interests/traits/goals (unstarted/blank assessment),
+  // do not retain an orphaned education or work preference from an abandoned/unstarted session.
+  if (
+    !name &&
+    !ageRange &&
+    !stream &&
+    interests.length === 0 &&
+    traits.length === 0 &&
+    goals.length === 0
+  ) {
+    education = "";
+  }
+
   return {
-    name: sanitizeString(obj.name, fallback.name),
-    ageRange: sanitizeString(obj.ageRange, fallback.ageRange),
-    education: sanitizeString(obj.education, fallback.education),
-    stream: sanitizeString(obj.stream, fallback.stream),
-    interests: sanitizeStringArray(obj.interests),
-    traits: sanitizeStringArray(obj.traits),
-    workPref: sanitizeString(obj.workPref, fallback.workPref),
-    goals: sanitizeStringArray(obj.goals),
+    name,
+    ageRange,
+    education,
+    stream,
+    interests,
+    traits,
+    workPref,
+    goals,
   };
 }
 

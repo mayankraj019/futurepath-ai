@@ -6,6 +6,7 @@ import {
   CATEGORIES,
   type Career,
   type Profile,
+  type CareerMatchResult,
   rankCareers,
   ROADMAP,
   generatePersonalizedRoadmap,
@@ -52,15 +53,7 @@ export function Results({
   // Step 1: Memoized deterministic ranking (runs once per profile change)
   const ranked = useMemo(() => {
     return rankCareers(profile);
-  }, [
-    profile.name,
-    profile.stream,
-    profile.education,
-    profile.workPref,
-    profile.interests,
-    profile.traits,
-    profile.goals,
-  ]);
+  }, [profile]);
 
   // Step 2: Top career match
   const top = ranked[0];
@@ -72,13 +65,13 @@ export function Results({
   const roadmap = useMemo(() => {
     if (!top) return ROADMAP;
     return generatePersonalizedRoadmap(profile, top.career, top);
-  }, [profile, top?.career.id, top?.careerFit, top?.readiness]);
+  }, [profile, top]);
 
   // Step 5: Memoized learning resource recommendations
   const learningRecs = useMemo(() => {
     if (!top) return undefined;
     return getPersonalizedLearningRecommendations(profile, top.career, top);
-  }, [profile, top?.career.id, top?.readiness]);
+  }, [profile, top]);
 
   // Step 6: Memoized chart salary data
   const chartData = useMemo(() => {
@@ -427,7 +420,7 @@ export function Results({
   );
 }
 
-function whyItFits(profile: Profile, career: Career, match?: any) {
+function whyItFits(profile: Profile, career: Career, match?: CareerMatchResult) {
   if (match && match.positiveSignals && match.positiveSignals.length > 0) {
     const highlights = match.positiveSignals.slice(0, 2).join(". ");
     const factors =
@@ -621,7 +614,7 @@ function Learning({
 }: {
   career: Career;
   profile?: Profile;
-  matchResult?: any;
+  matchResult?: CareerMatchResult;
   precomputedRecs?: PersonalizedLearningRecommendations;
 }) {
   const rec = useMemo(() => {
@@ -687,7 +680,7 @@ function Dashboard({
 }: {
   profile: Profile;
   readiness: number;
-  top: { career: Career; score: number; realWorldPrediction?: any };
+  top: CareerMatchResult;
   milestones: boolean[];
   onReset: () => void;
 }) {
