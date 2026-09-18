@@ -50,7 +50,20 @@ export const EMPTY_PROFILE: Profile = {
   traits: [],
   workPref: "",
   goals: [],
+  location: "Global / Remote",
 };
+
+export const LOCATIONS = [
+  "Global / Remote",
+  "India",
+  "United States",
+  "United Kingdom",
+  "Canada",
+  "European Union",
+  "Australia",
+  "Singapore",
+  "Other",
+] as const;
 
 export const STREAMS = [
   "Science",

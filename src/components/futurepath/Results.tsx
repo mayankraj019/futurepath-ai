@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import {
   CAREERS,
   CATEGORIES,
+  LOCATIONS,
   type Career,
   type Profile,
   type CareerMatchResult,
@@ -14,6 +15,17 @@ import {
   type RankedLearningResource,
   type PersonalizedLearningRecommendations,
 } from "@/lib/futurepath/data";
+import {
+  type DynamicMarketIntelligence,
+  type DynamicRecommendation,
+  generateLocalMarketIntelligence,
+  getLocationDefaults,
+} from "@/lib/futurepath/geminiMarketService";
+import { evaluateRealWorldPrediction } from "@/lib/futurepath/marketPredictionEngine";
+import {
+  getDynamicMarketInsights,
+  getDynamicRecommendations,
+} from "@/lib/futurepath/serverMarketFn";
 import { Button, Eyebrow, Reveal, Section } from "./primitives";
 
 /**
@@ -55,10 +67,49 @@ export function Results({
     return rankCareers(profile);
   }, [profile]);
 
-  // Step 2: Top career match
-  const top = ranked[0];
+  // Selected active career ID state (defaults to first match)
+  const [selectedCareerId, setSelectedCareerId] = useState<string>("");
 
-  // Step 3: Readiness score directly from top match (zero duplicate rankCareers calls)
+  // Top active career match based on user selection
+  const top = useMemo(() => {
+    if (selectedCareerId) {
+      const match = ranked.find((r) => r.career.id === selectedCareerId);
+      if (match) return match;
+    }
+    return ranked[0];
+  }, [ranked, selectedCareerId]);
+
+  // Location grounding state
+  const [selectedLocation, setSelectedLocation] = useState<string>(
+    profile.location || "Global / Remote",
+  );
+
+  // Dynamic recommendations fetched via Gemini API
+  const [dynamicRecs, setDynamicRecs] = useState<DynamicRecommendation[] | null>(null);
+
+  // Fetch dynamic recommendations via Gemini API on profile/location changes
+  useEffect(() => {
+    let mounted = true;
+    getDynamicRecommendations({
+      data: {
+        profile: { ...profile, location: selectedLocation },
+        location: selectedLocation,
+      },
+    })
+      .then((res) => {
+        if (!mounted || !res || res.length === 0) return;
+        setDynamicRecs(res);
+      })
+      .catch((err) => {
+        console.warn("[FuturePath Recs] Error fetching dynamic recommendations:", err);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [profile, selectedLocation]);
+
+  // Step 3: Readiness score directly from top match
   const readiness = top?.readiness ?? 50;
 
   // Step 4: Memoized roadmap synthesis (cached against milestone clicks)
@@ -73,15 +124,109 @@ export function Results({
     return getPersonalizedLearningRecommendations(profile, top.career, top);
   }, [profile, top]);
 
-  // Step 6: Memoized chart salary data
+  const [dynamicMarket, setDynamicMarket] = useState<DynamicMarketIntelligence | null>(() => {
+    return top
+      ? generateLocalMarketIntelligence(top.career, profile.location || "Global / Remote", profile)
+      : null;
+  });
+  const [loadingMarket, setLoadingMarket] = useState(false);
+
+  // Sync selected location if profile.location changes
+  useEffect(() => {
+    if (profile.location) {
+      setSelectedLocation(profile.location);
+    }
+  }, [profile.location]);
+
+  // Synchronously convert currency and intelligence with 0ms lag upon location selection
+  const handleLocationChange = (loc: string) => {
+    setSelectedLocation(loc);
+    if (top) {
+      const instantIntel = generateLocalMarketIntelligence(top.career, loc, {
+        ...profile,
+        location: loc,
+      });
+      setDynamicMarket(instantIntel);
+    }
+  };
+
+  // Keep dynamic market intelligence aligned when user switches active career or location
+  useEffect(() => {
+    if (top) {
+      setDynamicMarket(
+        generateLocalMarketIntelligence(top.career, selectedLocation, {
+          ...profile,
+          location: selectedLocation,
+        }),
+      );
+    }
+  }, [top, selectedLocation, profile]);
+
+  // Real-world career prediction dynamically calibrated to selectedLocation
+  const prediction = useMemo(() => {
+    if (!top) return null;
+    return evaluateRealWorldPrediction({ ...profile, location: selectedLocation }, top.career);
+  }, [profile, selectedLocation, top]);
+
+  // Fetch live market intelligence via TanStack Start Server Function
+  useEffect(() => {
+    if (!top) return;
+    let mounted = true;
+    setLoadingMarket(true);
+
+    getDynamicMarketInsights({
+      data: {
+        careerId: top.career.id,
+        location: selectedLocation,
+        profile: { ...profile, location: selectedLocation },
+      },
+    })
+      .then((res) => {
+        if (!mounted) return;
+        setDynamicMarket(res);
+      })
+      .catch((err) => {
+        console.warn("[FuturePath Market] Error loading market intelligence:", err);
+      })
+      .finally(() => {
+        if (mounted) setLoadingMarket(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [top, selectedLocation, profile]);
+
+  // Step 7: Memoized chart salary data calibrated for selected geography
   const chartData = useMemo(() => {
+    const loc = getLocationDefaults(selectedLocation);
+    const multiplier = loc.currency === "INR" ? 0.12 : loc.rateMultiplier;
+
     return ranked.slice(0, 5).map(({ career }) => ({
       name: career.name,
-      Entry: career.salary.entry,
-      Mid: career.salary.mid,
-      Senior: career.salary.senior,
+      Entry: Math.round(career.salary.entry * multiplier),
+      Mid: Math.round(career.salary.mid * multiplier),
+      Senior: Math.round(career.salary.senior * multiplier),
     }));
-  }, [ranked]);
+  }, [ranked, selectedLocation]);
+
+  const activeDynamic = dynamicRecs?.find((d) => d.careerId === top.career.id);
+  const displayScore = activeDynamic?.matchScore ?? top.score;
+  const displayRationale = activeDynamic?.rationale || whyItFits(profile, top.career, top);
+
+  const otherMatches = useMemo(() => {
+    return ranked
+      .filter((r) => r.career.id !== top.career.id)
+      .slice(0, 3)
+      .map((r) => {
+        const dyn = dynamicRecs?.find((d) => d.careerId === r.career.id);
+        return {
+          ...r,
+          score: dyn?.matchScore ?? r.score,
+          dynamicInfo: dyn,
+        };
+      });
+  }, [ranked, top.career.id, dynamicRecs]);
 
   return (
     <div id="results">
@@ -110,7 +255,7 @@ export function Results({
                 </span>
               </div>
               <div className="mt-3 font-display text-7xl">
-                <AnimatedNumber value={top.score} />
+                <AnimatedNumber value={displayScore} />
                 <span className="text-3xl text-muted-foreground">%</span>
               </div>
               <div className="mt-4 text-sm text-muted-foreground">
@@ -122,39 +267,67 @@ export function Results({
 
         <Reveal delay={0.3}>
           <div className="mt-12 surface hairline border rounded-2xl p-8 max-w-3xl interactive-card cursor-default">
-            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              Why this fits you
+            <div className="flex items-center justify-between">
+              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                Why this fits you
+              </div>
             </div>
-            <p className="mt-4 text-foreground/85 leading-relaxed">
-              {whyItFits(profile, top.career, top)}
-            </p>
+            <p className="mt-4 text-foreground/85 leading-relaxed">{displayRationale}</p>
+            {dynamicMarket?.aiVerdict && (
+              <div className="mt-4 pt-4 border-t hairline">
+                <div className="text-[10px] uppercase font-semibold text-accent/90 tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <span>✦</span> Live 2026 Market Verdict
+                </div>
+                <p className="text-sm text-foreground/90 leading-relaxed italic">
+                  "{dynamicMarket.aiVerdict}"
+                </p>
+              </div>
+            )}
           </div>
         </Reveal>
 
         {/* Other matches */}
         <Reveal delay={0.4}>
-          <div className="mt-20 grid md:grid-cols-3 gap-4">
-            {ranked.slice(1, 4).map(({ career, score }) => (
-              <div
-                key={career.name}
-                className="surface hairline border rounded-2xl p-6 interactive-card group cursor-default"
-              >
-                <div className="flex items-start justify-between">
-                  <h3 className="font-display text-xl group-hover:text-white group-hover:translate-x-1 transition-all duration-200">
-                    {career.name}
-                  </h3>
-                  <span className="text-sm text-muted-foreground group-hover:text-accent transition-colors duration-200">
-                    {score}%
-                  </span>
-                </div>
-                <p className="mt-3 text-sm text-muted-foreground line-clamp-2 group-hover:text-foreground/90 transition-colors duration-200">
-                  {career.description}
-                </p>
-                <div className="mt-4 text-xs text-foreground/60">
-                  {career.category} · {career.demand}
-                </div>
-              </div>
-            ))}
+          <div className="mt-20">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                Alternative matching pathways
+              </span>
+              <span className="text-xs text-muted-foreground hidden sm:inline">
+                Click any path to load its dynamic analysis
+              </span>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+              {otherMatches.map(({ career, score, dynamicInfo }) => (
+                <button
+                  key={career.name}
+                  onClick={() => {
+                    setSelectedCareerId(career.id);
+                    const el = document.getElementById("results");
+                    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="surface hairline border rounded-2xl p-6 text-left interactive-card group cursor-pointer hover:border-accent/60 transition-all duration-200"
+                >
+                  <div className="flex items-start justify-between">
+                    <h3 className="font-display text-xl group-hover:text-white group-hover:translate-x-1 transition-all duration-200">
+                      {career.name}
+                    </h3>
+                    <span className="text-sm font-semibold text-accent">{score}%</span>
+                  </div>
+                  <p className="mt-3 text-sm text-muted-foreground line-clamp-2 group-hover:text-foreground/90 transition-colors duration-200">
+                    {dynamicInfo?.rationale || career.description}
+                  </p>
+                  <div className="mt-4 flex items-center justify-between text-xs text-foreground/60 border-t hairline pt-3">
+                    <span>{career.category}</span>
+                    <span className="text-accent font-medium">
+                      {dynamicInfo?.salaryMid
+                        ? `${dynamicInfo.salaryMid}`
+                        : formatCareerSalary(career.salary.mid, "mid", selectedLocation)}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </Reveal>
       </Section>
@@ -178,53 +351,206 @@ export function Results({
 
             {top.realWorldPrediction && (
               <div className="mt-8 surface hairline border rounded-2xl p-5 space-y-4">
-                <div className="flex items-center justify-between">
+                {/* Location Quick Switcher */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b hairline">
+                  <span className="text-[11px] text-muted-foreground font-medium">
+                    Market Location:
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {LOCATIONS.slice(0, 6).map((loc) => (
+                      <button
+                        key={loc}
+                        type="button"
+                        onClick={() => handleLocationChange(loc)}
+                        className={`text-[10px] px-2.5 py-0.5 rounded-full border transition cursor-pointer ${
+                          selectedLocation === loc
+                            ? "bg-foreground text-background font-semibold border-foreground"
+                            : "text-muted-foreground hover:text-foreground border-white/10 hover:border-white/25"
+                        }`}
+                      >
+                        {loc}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                     Real-World Career Prediction
                   </span>
-                  <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full border border-accent/30 text-accent font-medium">
-                    2026–2035 Market Model
-                  </span>
                 </div>
+
+                {/* 4 Core Metrics */}
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div className="surface-2 hairline border rounded-xl p-3">
                     <div className="text-[11px] text-muted-foreground">Transition Feasibility</div>
                     <div className="mt-1 font-display text-2xl text-foreground">
-                      <AnimatedNumber value={top.realWorldPrediction.transitionFeasibility} />%
+                      <AnimatedNumber
+                        value={
+                          prediction?.transitionFeasibility ??
+                          top.realWorldPrediction.transitionFeasibility
+                        }
+                      />
+                      %
                     </div>
                     <div className="text-[10px] text-accent mt-0.5">
-                      {top.realWorldPrediction.feasibilityTier}
+                      {prediction?.feasibilityTier ?? top.realWorldPrediction.feasibilityTier}
                     </div>
                   </div>
                   <div className="surface-2 hairline border rounded-xl p-3">
                     <div className="text-[11px] text-muted-foreground">Estimated Runway</div>
                     <div className="mt-1 font-display text-2xl text-foreground">
-                      {top.realWorldPrediction.estimatedRunwayMonths}
+                      {prediction?.estimatedRunwayMonths ??
+                        top.realWorldPrediction.estimatedRunwayMonths}
                     </div>
                     <div className="text-[10px] text-muted-foreground mt-0.5">to job readiness</div>
                   </div>
                   <div className="surface-2 hairline border rounded-xl p-3">
                     <div className="text-[11px] text-muted-foreground">AI Resilience</div>
                     <div className="mt-1 font-display text-2xl text-foreground">
-                      {top.realWorldPrediction.aiResilienceScore}%
+                      {dynamicMarket?.aiDisruptionModel?.humanLeverageScore ??
+                        prediction?.aiResilienceScore ??
+                        top.realWorldPrediction.aiResilienceScore}
+                      %
                     </div>
                     <div className="text-[10px] text-muted-foreground mt-0.5">
-                      {top.realWorldPrediction.aiResilienceTier}
+                      {prediction?.aiResilienceTier ?? top.realWorldPrediction.aiResilienceTier}
                     </div>
                   </div>
                   <div className="surface-2 hairline border rounded-xl p-3">
                     <div className="text-[11px] text-muted-foreground">Market Competition</div>
                     <div className="mt-1 font-medium text-sm text-foreground truncate">
-                      {top.realWorldPrediction.competitionDensity}
+                      {dynamicMarket?.marketHiringDemand?.liquidity ||
+                        prediction?.competitionDensity ||
+                        top.realWorldPrediction.competitionDensity}
                     </div>
                     <div className="text-[10px] text-muted-foreground mt-0.5">
-                      {top.realWorldPrediction.marketDemandGrowthRate}
+                      {dynamicMarket?.marketHiringDemand?.projectedGrowth5Yr ||
+                        prediction?.marketDemandGrowthRate ||
+                        top.realWorldPrediction.marketDemandGrowthRate}
                     </div>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed pt-1 border-t hairline">
-                  {top.realWorldPrediction.marketContext}
-                </p>
+
+                {/* Localized Salary Breakdown */}
+                {dynamicMarket?.salary && (
+                  <div className="surface-2 hairline border rounded-xl p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
+                        Localized Compensation ({dynamicMarket.location})
+                      </span>
+                      <span className="text-[10px] text-accent font-mono">
+                        {dynamicMarket.currency}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                        <div className="text-[10px] text-muted-foreground uppercase">Entry</div>
+                        <div className="mt-0.5 font-semibold text-xs text-foreground">
+                          {dynamicMarket.salary.entry}
+                        </div>
+                      </div>
+                      <div className="bg-white/[0.04] p-2 rounded-lg border border-primary/20">
+                        <div className="text-[10px] text-primary uppercase font-medium">
+                          Mid-Level
+                        </div>
+                        <div className="mt-0.5 font-semibold text-xs text-foreground">
+                          {dynamicMarket.salary.mid}
+                        </div>
+                      </div>
+                      <div className="bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                        <div className="text-[10px] text-muted-foreground uppercase">
+                          Senior / Lead
+                        </div>
+                        <div className="mt-0.5 font-semibold text-xs text-foreground">
+                          {dynamicMarket.salary.senior}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground/80 leading-relaxed italic">
+                      {dynamicMarket.salary.sourceContext}
+                    </div>
+                  </div>
+                )}
+
+                {/* AI Disruption & Transforming Tools */}
+                {dynamicMarket?.aiDisruptionModel && (
+                  <div className="surface-2 hairline border rounded-xl p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground uppercase tracking-wider font-medium text-[11px]">
+                        AI Automation Exposure vs Human Leverage
+                      </span>
+                      <span className="font-mono text-foreground font-semibold text-[11px]">
+                        {dynamicMarket.aiDisruptionModel.humanLeverageScore}% Human Shield
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden flex">
+                      <div
+                        className="bg-destructive/80 h-full transition-all duration-700"
+                        style={{
+                          width: `${dynamicMarket.aiDisruptionModel.automationExposureScore}%`,
+                        }}
+                      />
+                      <div
+                        className="bg-emerald-500 h-full transition-all duration-700"
+                        style={{
+                          width: `${dynamicMarket.aiDisruptionModel.humanLeverageScore}%`,
+                        }}
+                      />
+                    </div>
+                    {dynamicMarket.aiDisruptionModel.topToolsImpactingRole?.length > 0 && (
+                      <div className="pt-1">
+                        <div className="text-[11px] text-muted-foreground mb-1.5 font-medium">
+                          Tools Reshaping This Role in 2026:
+                        </div>
+                        <div className="space-y-1.5">
+                          {dynamicMarket.aiDisruptionModel.topToolsImpactingRole
+                            .slice(0, 3)
+                            .map((tool) => (
+                              <div
+                                key={tool.name}
+                                className="text-[11px] flex items-baseline gap-1.5 bg-white/[0.02] p-2 rounded-lg border border-white/5"
+                              >
+                                <span className="font-semibold text-foreground shrink-0">
+                                  {tool.name}
+                                </span>
+                                <span className="text-muted-foreground/60 text-[10px] shrink-0 font-mono uppercase">
+                                  [{tool.category}]
+                                </span>
+                                <span className="text-muted-foreground leading-tight line-clamp-1">
+                                  — {tool.impactDescription}
+                                </span>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Personalized Action Sprint Brief */}
+                {dynamicMarket?.personalizedSprintBrief && (
+                  <div className="surface-2 hairline border border-primary/30 rounded-xl p-3.5 bg-gradient-to-br from-primary/10 via-transparent to-transparent space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-mono tracking-wider text-primary font-semibold">
+                        AI-Synthesized Project Sprint
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        Custom for your profile
+                      </span>
+                    </div>
+                    <div className="text-xs font-semibold text-foreground">
+                      {dynamicMarket.personalizedSprintBrief.suggestedProjectName}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      {dynamicMarket.personalizedSprintBrief.whyThisUserNeedsIt}
+                    </p>
+                    <div className="text-[11px] text-foreground/90 pt-1">
+                      <span className="text-accent font-medium">Next Action Step: </span>
+                      {dynamicMarket.personalizedSprintBrief.firstActionableStep}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </Reveal>
@@ -351,7 +677,14 @@ export function Results({
       </Section>
 
       {/* Career explorer */}
-      <CareerExplorer />
+      <CareerExplorer
+        location={selectedLocation}
+        onSelectCareer={(id) => {
+          setSelectedCareerId(id);
+          const el = document.getElementById("results");
+          el?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
 
       {/* Salary insights */}
       <Section>
@@ -363,8 +696,10 @@ export function Results({
             What earning looks like.
           </h3>
           <p className="mt-4 text-muted-foreground max-w-2xl">
-            Indicative annual ranges in USD (thousands) across experience levels for your top
-            matches.
+            Indicative annual compensation ({dynamicMarket?.currencySymbol || "$"}{" "}
+            {selectedLocation === "India" ? "LPA" : "thousands/yr"}) calibrated for{" "}
+            <span className="text-foreground font-medium">{selectedLocation}</span> across
+            experience levels.
           </p>
         </Reveal>
         <Reveal delay={0.2}>
@@ -530,7 +865,38 @@ function SkillBlock({
   );
 }
 
-function CareerExplorer() {
+function formatCareerSalary(amount: number, type: "mid" | "senior", location?: string): string {
+  const loc = getLocationDefaults(location || "");
+  if (loc.currency === "INR") {
+    const lpa =
+      type === "mid" ? Math.round(amount * 0.12 * 10) / 10 : Math.round(amount * 0.18 * 10) / 10;
+    return `₹${lpa}${type === "senior" ? "+" : ""} LPA`;
+  }
+  if (loc.currency === "GBP") {
+    return `£${Math.round(amount * loc.rateMultiplier)}k`;
+  }
+  if (loc.currency === "EUR") {
+    return `€${Math.round(amount * loc.rateMultiplier)}k`;
+  }
+  if (loc.currency === "CAD") {
+    return `C$${Math.round(amount * loc.rateMultiplier)}k`;
+  }
+  if (loc.currency === "AUD") {
+    return `A$${Math.round(amount * loc.rateMultiplier)}k`;
+  }
+  if (loc.currency === "SGD") {
+    return `S$${Math.round(amount * loc.rateMultiplier)}k`;
+  }
+  return `$${amount}k`;
+}
+
+function CareerExplorer({
+  location,
+  onSelectCareer,
+}: {
+  location?: string;
+  onSelectCareer?: (careerId: string) => void;
+}) {
   const [cat, setCat] = useState<string>("All");
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
@@ -541,15 +907,36 @@ function CareerExplorer() {
         (query === "" || c.name.toLowerCase().includes(query)),
     );
   }, [cat, q]);
+
+  const currencyLabel =
+    location === "India"
+      ? "INR (₹ Lakhs Per Annum)"
+      : location === "United Kingdom"
+        ? "GBP (£ thousands/yr)"
+        : location === "European Union"
+          ? "EUR (€ thousands/yr)"
+          : location === "Canada / ANZ"
+            ? "AUD (A$ thousands/yr)"
+            : "USD ($ thousands/yr)";
+
   return (
     <Section>
       <Reveal>
         <Eyebrow>Career explorer</Eyebrow>
       </Reveal>
       <Reveal delay={0.1}>
-        <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">
-          Browse the universe.
-        </h3>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h3 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight">
+              Browse the universe.
+            </h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Market compensation calibrated for{" "}
+              <span className="text-foreground font-medium">{location || "Global"}</span> ·{" "}
+              <span className="text-accent">{currencyLabel}</span>
+            </p>
+          </div>
+        </div>
       </Reveal>
 
       <div className="mt-12 flex flex-col md:flex-row gap-4 md:items-center justify-between">
@@ -575,22 +962,34 @@ function CareerExplorer() {
 
       <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((c) => (
-          <div
+          <button
             key={c.name}
-            className="surface hairline border rounded-2xl p-6 hover:border-foreground/30 transition-colors"
+            type="button"
+            onClick={() => onSelectCareer?.(c.id)}
+            className="surface hairline border rounded-2xl p-6 text-left hover:border-accent/60 transition-all duration-200 cursor-pointer group"
           >
-            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              {c.category}
+            <div className="flex items-center justify-between">
+              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                {c.category}
+              </div>
+              <span className="text-[11px] text-muted-foreground group-hover:text-accent transition-colors">
+                Explore →
+              </span>
             </div>
-            <h4 className="mt-3 font-display text-xl">{c.name}</h4>
+            <h4 className="mt-3 font-display text-xl group-hover:text-white transition-colors">
+              {c.name}
+            </h4>
             <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{c.description}</p>
             <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
               <Stat label="Demand" value={c.demand} />
               <Stat label="Growth" value={`${c.growth}/100`} />
-              <Stat label="Mid salary" value={`$${c.salary.mid}k`} />
-              <Stat label="Senior" value={`$${c.salary.senior}k`} />
+              <Stat label="Mid salary" value={formatCareerSalary(c.salary.mid, "mid", location)} />
+              <Stat
+                label="Senior"
+                value={formatCareerSalary(c.salary.senior, "senior", location)}
+              />
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </Section>

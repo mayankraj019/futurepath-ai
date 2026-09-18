@@ -748,12 +748,21 @@ export function generatePersonalizedRoadmap(
       estimatedEffort: `1–2 weeks (${effortPace})`,
     });
 
+    const salaryBand =
+      profile.location === "India"
+        ? `₹${Math.round(career.salary.mid * 0.12 * 10) / 10} LPA–₹${Math.round(career.salary.senior * 0.18 * 10) / 10}+ LPA`
+        : profile.location === "United Kingdom"
+          ? `£${Math.round(career.salary.mid * 0.8)}k–£${Math.round(career.salary.senior * 0.8)}k`
+          : profile.location === "European Union"
+            ? `€${Math.round(career.salary.mid * 0.88)}k–€${Math.round(career.salary.senior * 0.88)}k`
+            : `$${career.salary.mid}k–$${career.salary.senior}k`;
+
     // Phase 6: Senior Role Positioning & Strategic Compensation
     phases.push({
       phase: "Phase 6",
       stage: "PROVE",
       title: `Execute Senior-Tier Role Targeting & Negotiation Strategy`,
-      desc: `Target top-quartile compensation bands ($${career.salary.mid}k–$${career.salary.senior}k) through structured case defense.`,
+      desc: `Target top-quartile compensation bands (${salaryBand}) through structured case defense.`,
       objective: `Target 5 high-impact employers, leverage demonstrated flagship proofs, and conduct reverse-interviewing on tech stack.`,
       reason: `Maximizes compensation and role authority by presenting an undeniable portfolio of production outcomes.`,
       expectedOutcome: `Active pipeline of high-tier interview loops with pre-prepared compensation leverage and architecture decks.`,

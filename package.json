@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "npx tsx src/lib/futurepath/__tests__/authAndDataPersistence.test.ts",
-    "test:all": "npx tsx src/lib/futurepath/__tests__/authAndDataPersistence.test.ts && npx tsx src/lib/futurepath/__tests__/performanceAndStorage.test.ts && npx tsx src/lib/futurepath/__tests__/recommendationEngine.test.ts && npx tsx src/lib/futurepath/__tests__/readinessAndSkillGap.test.ts && npx tsx src/lib/futurepath/__tests__/marketPrediction.test.ts && npx tsx src/lib/futurepath/__tests__/roadmapEngine.test.ts && npx tsx src/lib/futurepath/__tests__/learningEngine.test.ts && npx tsx src/lib/futurepath/__tests__/finalValidationAudit.test.ts"
+    "test:all": "npx tsx src/lib/futurepath/__tests__/authAndDataPersistence.test.ts && npx tsx src/lib/futurepath/__tests__/performanceAndStorage.test.ts && npx tsx src/lib/futurepath/__tests__/recommendationEngine.test.ts && npx tsx src/lib/futurepath/__tests__/readinessAndSkillGap.test.ts && npx tsx src/lib/futurepath/__tests__/marketPrediction.test.ts && npx tsx src/lib/futurepath/__tests__/roadmapEngine.test.ts && npx tsx src/lib/futurepath/__tests__/learningEngine.test.ts && npx tsx src/lib/futurepath/__tests__/dynamicMarketService.test.ts && npx tsx src/lib/futurepath/__tests__/finalValidationAudit.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

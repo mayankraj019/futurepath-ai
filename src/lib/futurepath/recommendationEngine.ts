@@ -57,6 +57,7 @@ export type Profile = {
   traits: string[];
   workPref: string;
   goals: string[];
+  location?: string;
 };
 
 export interface DimensionScores {
@@ -1590,9 +1591,15 @@ export function scoreGoals(
       case "High Income":
         fit = career.incomeOrientation;
         if (career.salary.senior >= 200) {
-          positiveGoals.push(
-            `High income potential ($${career.salary.senior}k senior compensation)`,
-          );
+          const formattedSenior =
+            profile.location === "India"
+              ? `₹${Math.round(career.salary.senior * 0.18 * 10) / 10}+ LPA`
+              : profile.location === "United Kingdom"
+                ? `£${Math.round(career.salary.senior * 0.8)}k`
+                : profile.location === "European Union"
+                  ? `€${Math.round(career.salary.senior * 0.88)}k`
+                  : `$${career.salary.senior}k`;
+          positiveGoals.push(`High income potential (${formattedSenior} senior compensation)`);
         }
         break;
       case "Creativity":

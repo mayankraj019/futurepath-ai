@@ -40,6 +40,7 @@ export function sanitizeProfile(raw: unknown, fallback: Profile): Profile {
   const traits = sanitizeStringArray(obj.traits);
   const workPref = sanitizeString(obj.workPref, fallback.workPref);
   const goals = sanitizeStringArray(obj.goals);
+  const location = sanitizeString(obj.location, fallback.location || "Global / Remote");
 
   // If a profile has no identifying name, age range, stream, or interests/traits/goals (unstarted/blank assessment),
   // do not retain an orphaned education or work preference from an abandoned/unstarted session.
@@ -63,6 +64,7 @@ export function sanitizeProfile(raw: unknown, fallback: Profile): Profile {
     traits,
     workPref,
     goals,
+    location,
   };
 }
 

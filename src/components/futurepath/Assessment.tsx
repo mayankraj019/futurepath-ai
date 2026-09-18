@@ -8,6 +8,7 @@ import {
   EMPTY_PROFILE,
   GOALS,
   INTERESTS,
+  LOCATIONS,
   STREAMS,
   TRAITS,
   WORK_PREFS,
@@ -259,6 +260,15 @@ export function Assessment({
                           />
                         </Field>
                       </div>
+                      <div className="md:col-span-2">
+                        <Field label="Target Market / Geography (for localized salaries & hiring)">
+                          <SelectChips
+                            options={LOCATIONS}
+                            value={profile.location || "Global / Remote"}
+                            onChange={(v) => updateProfile({ location: v })}
+                          />
+                        </Field>
+                      </div>
                     </div>
                   )}
                   {step === 1 && (
@@ -457,7 +467,7 @@ function SelectChips({
   value,
   onChange,
 }: {
-  options: string[];
+  options: readonly string[];
   value: string;
   onChange: (v: string) => void;
 }) {

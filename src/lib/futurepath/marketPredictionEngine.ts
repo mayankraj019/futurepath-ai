@@ -40,7 +40,7 @@ interface CareerMarketProfile {
   context: string;
 }
 
-const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
+export const CAREER_MARKET_PROFILES: Record<string, CareerMarketProfile> = {
   // Technology
   "software-engineer": {
     aiResilience: 82,
