@@ -112,11 +112,14 @@ console.log("✓ Milestones schema sanitizer strictly enforces 6-phase boolean a
 
 // Test generic sanitizeStoredValue
 assert(
-  sanitizeStoredValue("fp:completed", "truthy string", false) === true,
+  sanitizeStoredValue<boolean>("fp:completed", "truthy string", false) === true,
   "Coerces boolean for completion flag",
 );
-assert(sanitizeStoredValue("unknown:number", 42, 0) === 42, "Preserves valid numbers");
-assert(sanitizeStoredValue("unknown:number", NaN, 0) === 0, "Recovers NaN to default fallback");
+assert(sanitizeStoredValue<number>("unknown:number", 42, 0) === 42, "Preserves valid numbers");
+assert(
+  sanitizeStoredValue<number>("unknown:number", NaN, 0) === 0,
+  "Recovers NaN to default fallback",
+);
 console.log("✓ sanitizeStoredValue handles edge cases across key types");
 
 // -------------------------------------------------------------------------

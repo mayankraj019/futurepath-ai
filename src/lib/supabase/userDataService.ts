@@ -202,7 +202,7 @@ export async function saveRecommendationSnapshot(
           career: topMatch.career,
           score: topMatch.score,
           readiness: topMatch.readiness,
-          contradictionCount: topMatch.contradictionCount,
+          contradictionCount: topMatch.contradictions?.length ?? 0,
           dimensionScores: topMatch.dimensionScores,
           realWorldPrediction: topMatch.realWorldPrediction,
         },

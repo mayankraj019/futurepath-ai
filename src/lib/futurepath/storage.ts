@@ -9,7 +9,7 @@
  * 5. Cross-tab synchronization via storage event listeners
  */
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import type { Profile } from "./recommendationEngine.ts";
 
 /**
@@ -123,8 +123,12 @@ export function useLocalStorage<T>(
 ) {
   const [value, setValue] = useState<T>(initial);
   const [hydrated, setHydrated] = useState(false);
+  const initialRef = useRef(initial);
+  initialRef.current = initial;
+  const validatorRef = useRef(customValidator);
+  validatorRef.current = customValidator;
 
-  // 1. Initial hydration on client mount
+  // 1. Initial hydration on client mount (runs once per key)
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -133,9 +137,9 @@ export function useLocalStorage<T>(
       if (raw !== null) {
         try {
           const parsed = JSON.parse(raw);
-          const sanitized = customValidator
-            ? customValidator(parsed, initial)
-            : sanitizeStoredValue<T>(key, parsed, initial);
+          const sanitized = validatorRef.current
+            ? validatorRef.current(parsed, initialRef.current)
+            : sanitizeStoredValue<T>(key, parsed, initialRef.current);
 
           setValue(sanitized);
         } catch {
@@ -143,7 +147,7 @@ export function useLocalStorage<T>(
           console.warn(
             `[FuturePath Storage] Corrupted JSON in localStorage key "${key}". Resetting to fallback.`,
           );
-          setValue(initial);
+          setValue(initialRef.current);
         }
       }
     } catch {
@@ -151,7 +155,7 @@ export function useLocalStorage<T>(
     }
 
     setHydrated(true);
-  }, [key, initial, customValidator]);
+  }, [key]);
 
   // 2. Safe synchronous write with storage quota error handling
   useEffect(() => {
@@ -172,9 +176,9 @@ export function useLocalStorage<T>(
       if (e.key === key && e.newValue !== null) {
         try {
           const parsed = JSON.parse(e.newValue);
-          const sanitized = customValidator
-            ? customValidator(parsed, initial)
-            : sanitizeStoredValue<T>(key, parsed, initial);
+          const sanitized = validatorRef.current
+            ? validatorRef.current(parsed, initialRef.current)
+            : sanitizeStoredValue<T>(key, parsed, initialRef.current);
           setValue(sanitized);
         } catch {
           // Ignore invalid cross-tab payloads
@@ -184,7 +188,7 @@ export function useLocalStorage<T>(
 
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
-  }, [key, initial, customValidator]);
+  }, [key]);
 
   const updateValue = useCallback((valOrUpdater: T | ((prev: T) => T)) => {
     setValue(valOrUpdater);

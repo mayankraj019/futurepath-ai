@@ -1,15 +1,15 @@
 import type { Profile } from "../futurepath/data";
 
-export interface UserProfile {
+export type UserProfile = {
   id: string;
   email: string | null;
   display_name: string | null;
   avatar_url: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface CareerProfileRow {
+export type CareerProfileRow = {
   id: string;
   user_id: string;
   name: string;
@@ -24,9 +24,9 @@ export interface CareerProfileRow {
   completed: boolean;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface RecommendationSnapshotRow {
+export type RecommendationSnapshotRow = {
   id: string;
   user_id: string;
   career_id: string;
@@ -36,7 +36,7 @@ export interface RecommendationSnapshotRow {
   engine_version: string;
   snapshot_data: Record<string, unknown>;
   created_at?: string;
-}
+};
 
 export type Database = {
   public: {
@@ -45,18 +45,25 @@ export type Database = {
         Row: UserProfile;
         Insert: Partial<UserProfile> & { id: string };
         Update: Partial<UserProfile>;
+        Relationships: [];
       };
       career_profiles: {
         Row: CareerProfileRow;
         Insert: Omit<CareerProfileRow, "id" | "created_at" | "updated_at"> & { id?: string };
         Update: Partial<Omit<CareerProfileRow, "id" | "user_id">>;
+        Relationships: [];
       };
       recommendation_snapshots: {
         Row: RecommendationSnapshotRow;
         Insert: Omit<RecommendationSnapshotRow, "id" | "created_at"> & { id?: string };
         Update: Partial<RecommendationSnapshotRow>;
+        Relationships: [];
       };
     };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
   };
 };
 

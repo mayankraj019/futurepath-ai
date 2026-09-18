@@ -15,6 +15,8 @@ import {
   saveRecommendationSnapshot,
 } from "@/lib/supabase/userDataService";
 
+const DEFAULT_MILESTONES: boolean[] = [false, false, false, false, false, false];
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -34,18 +36,15 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { user, authenticated } = useAuth();
   const [profile, setProfile] = useLocalStorage<Profile>("fp:profile", EMPTY_PROFILE);
-  const [milestones, setMilestones] = useLocalStorage<boolean[]>("fp:milestones", [
-    false,
-    false,
-    false,
-    false,
-    false,
-    false,
-  ]);
+  const [milestones, setMilestones] = useLocalStorage<boolean[]>(
+    "fp:milestones",
+    DEFAULT_MILESTONES,
+  );
   const [completed, setCompleted] = useLocalStorage<boolean>("fp:completed", false);
   const [synced, setSynced] = useState(false);
 
   const resultsRef = useRef<HTMLDivElement>(null);
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cloud sync & migration when authenticated
   useEffect(() => {
@@ -66,24 +65,41 @@ function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, user?.id, synced]);
 
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const debouncedSave = useCallback(
+    (profileToSave: Profile, milestonesToSave: boolean[], completedToSave: boolean) => {
+      if (!user?.id) return;
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+      saveTimeoutRef.current = setTimeout(() => {
+        saveUserCareerData(user.id, profileToSave, milestonesToSave, completedToSave);
+      }, 500);
+    },
+    [user?.id],
+  );
+
   const handleProfileChange = useCallback(
     (newProfile: Profile) => {
       setProfile(newProfile);
-      if (user?.id) {
-        saveUserCareerData(user.id, newProfile, milestones, completed);
-      }
+      debouncedSave(newProfile, milestones, completed);
     },
-    [user?.id, milestones, completed, setProfile],
+    [debouncedSave, milestones, completed, setProfile],
   );
 
   const handleMilestonesChange = useCallback(
     (newMilestones: boolean[]) => {
       setMilestones(newMilestones);
-      if (user?.id) {
-        saveUserCareerData(user.id, profile, newMilestones, completed);
-      }
+      debouncedSave(profile, newMilestones, completed);
     },
-    [user?.id, profile, completed, setMilestones],
+    [debouncedSave, profile, completed, setMilestones],
   );
 
   const handleReset = useCallback(() => {

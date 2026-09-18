@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/supabase/AuthContext";
 import {
   AGE_RANGES,
   EDU_LEVELS,
+  EMPTY_PROFILE,
   GOALS,
   INTERESTS,
   STREAMS,

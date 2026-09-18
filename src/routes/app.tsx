@@ -13,6 +13,8 @@ import { Results } from "@/components/futurepath/Results";
 import { Logo } from "@/components/futurepath/Logo";
 import { Button, Eyebrow } from "@/components/futurepath/primitives";
 
+const DEFAULT_MILESTONES: boolean[] = [false, false, false, false, false, false];
+
 export const Route = createFileRoute("/app")({
   head: () => ({
     meta: [
@@ -32,19 +34,15 @@ function AuthenticatedApp() {
 
   // Local state initialized with resilient fallback
   const [localProfile, setLocalProfile] = useLocalStorage<Profile>("fp:profile", EMPTY_PROFILE);
-  const [localMilestones, setLocalMilestones] = useLocalStorage<boolean[]>("fp:milestones", [
-    false,
-    false,
-    false,
-    false,
-    false,
-    false,
-  ]);
+  const [localMilestones, setLocalMilestones] = useLocalStorage<boolean[]>(
+    "fp:milestones",
+    DEFAULT_MILESTONES,
+  );
   const [localCompleted, setLocalCompleted] = useLocalStorage<boolean>("fp:completed", false);
 
   const [synced, setSynced] = useState(false);
-  const [saving, setSaving] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Authentication guard: Wait for loading before deciding
   useEffect(() => {
@@ -74,28 +72,43 @@ function AuthenticatedApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, user?.id, synced]);
 
+  // Cleanup pending save timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const debouncedSave = useCallback(
+    (profileToSave: Profile, milestonesToSave: boolean[], completedToSave: boolean) => {
+      if (!user?.id) return;
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+      saveTimeoutRef.current = setTimeout(() => {
+        saveUserCareerData(user.id, profileToSave, milestonesToSave, completedToSave);
+      }, 500);
+    },
+    [user?.id],
+  );
+
   // Save changes to Supabase Postgres (debounced)
   const handleProfileChange = useCallback(
     (newProfile: Profile) => {
       setLocalProfile(newProfile);
-      if (user?.id) {
-        setSaving(true);
-        saveUserCareerData(user.id, newProfile, localMilestones, localCompleted).finally(() => {
-          setSaving(false);
-        });
-      }
+      debouncedSave(newProfile, localMilestones, localCompleted);
     },
-    [user?.id, localMilestones, localCompleted, setLocalProfile],
+    [debouncedSave, localMilestones, localCompleted, setLocalProfile],
   );
 
   const handleMilestonesChange = useCallback(
     (newMilestones: boolean[]) => {
       setLocalMilestones(newMilestones);
-      if (user?.id) {
-        saveUserCareerData(user.id, localProfile, newMilestones, localCompleted);
-      }
+      debouncedSave(localProfile, newMilestones, localCompleted);
     },
-    [user?.id, localProfile, localCompleted, setLocalMilestones],
+    [debouncedSave, localProfile, localCompleted, setLocalMilestones],
   );
 
   const handleComplete = useCallback(() => {
@@ -213,25 +226,22 @@ function AuthenticatedApp() {
               <span>←</span> Home
             </Link>
 
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-foreground uppercase">
+            {/* User Profile Pill - Stable position and shrink-resistant */}
+            <div className="flex items-center gap-2 shrink-0 select-none">
+              <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-foreground uppercase shrink-0">
                 {displayName[0]}
               </div>
-              <span className="hidden md:inline text-xs text-muted-foreground font-medium">
+              <span className="hidden md:inline text-xs text-muted-foreground font-medium truncate max-w-[180px]">
                 {displayName}
               </span>
             </div>
-
-            {saving && (
-              <span className="text-[11px] text-muted-foreground/70 animate-pulse">Saving...</span>
-            )}
 
             <Button
               variant="outline"
               onClick={() => {
                 signOut().then(() => navigate({ to: "/" }));
               }}
-              className="px-3 py-1 text-xs"
+              className="px-3 py-1 text-xs shrink-0"
             >
               Sign out
             </Button>
