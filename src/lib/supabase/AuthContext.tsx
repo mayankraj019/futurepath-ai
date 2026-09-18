@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
+import { clearAllLocalCareerData } from "@/lib/futurepath/storage";
 import { supabase, isSupabaseConfigured, formatAuthError } from "./client";
 
 export interface AuthContextType {
@@ -162,6 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    clearAllLocalCareerData();
     if (!isConfigured) {
       setUser(null);
       setSession(null);
@@ -172,6 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.warn("[FuturePath Auth] SignOut error:", err);
     } finally {
+      clearAllLocalCareerData();
       setUser(null);
       setSession(null);
     }

@@ -7,7 +7,7 @@ import { Storytelling } from "@/components/futurepath/Storytelling";
 import { Assessment } from "@/components/futurepath/Assessment";
 import { Results } from "@/components/futurepath/Results";
 import { EMPTY_PROFILE, rankCareers, type Profile } from "@/lib/futurepath/data";
-import { useLocalStorage } from "@/lib/futurepath/storage";
+import { useLocalStorage, clearAllLocalCareerData } from "@/lib/futurepath/storage";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import {
   loadOrMigrateUserCareerData,
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { user, authenticated } = useAuth();
+  const { user, authenticated, signOut } = useAuth();
   const [profile, setProfile] = useLocalStorage<Profile>("fp:profile", EMPTY_PROFILE);
   const [milestones, setMilestones] = useLocalStorage<boolean[]>(
     "fp:milestones",
@@ -45,6 +45,36 @@ function Index() {
 
   const resultsRef = useRef<HTMLDivElement>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear recommendations and profile assessment immediately when user signs out
+  const prevAuthRef = useRef(authenticated);
+  useEffect(() => {
+    if (prevAuthRef.current && !authenticated) {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+      setProfile(EMPTY_PROFILE);
+      setMilestones(DEFAULT_MILESTONES);
+      setCompleted(false);
+      setSynced(false);
+      clearAllLocalCareerData();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    prevAuthRef.current = authenticated;
+  }, [authenticated, setProfile, setMilestones, setCompleted]);
+
+  const handleSignOut = useCallback(async () => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+    setProfile(EMPTY_PROFILE);
+    setMilestones(DEFAULT_MILESTONES);
+    setCompleted(false);
+    setSynced(false);
+    clearAllLocalCareerData();
+    await signOut();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [signOut, setProfile, setMilestones, setCompleted]);
 
   // Cloud sync & migration when authenticated
   useEffect(() => {
@@ -104,10 +134,10 @@ function Index() {
 
   const handleReset = useCallback(() => {
     setProfile(EMPTY_PROFILE);
-    setMilestones([false, false, false, false, false, false]);
+    setMilestones(DEFAULT_MILESTONES);
     setCompleted(false);
     if (user?.id) {
-      saveUserCareerData(user.id, EMPTY_PROFILE, [false, false, false, false, false, false], false);
+      saveUserCareerData(user.id, EMPTY_PROFILE, DEFAULT_MILESTONES, false);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [user?.id, setProfile, setMilestones, setCompleted]);
@@ -138,7 +168,7 @@ function Index() {
 
   return (
     <main>
-      <Nav />
+      <Nav onSignOut={handleSignOut} />
       <Hero
         onStart={() =>
           document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })
@@ -172,7 +202,7 @@ function Index() {
   );
 }
 
-function Nav() {
+function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
   const { user, authenticated, signOut } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -236,7 +266,7 @@ function Nav() {
                 Workspace
               </Link>
               <button
-                onClick={() => signOut()}
+                onClick={() => (onSignOut ? onSignOut() : signOut())}
                 className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs"
               >
                 Sign out
@@ -322,9 +352,13 @@ function Nav() {
                 Open Workspace ({displayName})
               </Link>
               <button
-                onClick={() => {
+                onClick={async () => {
                   setMobileMenuOpen(false);
-                  signOut();
+                  if (onSignOut) {
+                    await onSignOut();
+                  } else {
+                    await signOut();
+                  }
                 }}
                 className="block w-full text-left py-2 text-muted-foreground hover:text-foreground"
               >

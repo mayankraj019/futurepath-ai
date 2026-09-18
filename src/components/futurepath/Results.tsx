@@ -659,19 +659,7 @@ export function Results({
         <div className="mt-16 space-y-4">
           {(roadmap || ROADMAP).map((p, i) => (
             <Reveal key={p.phase} delay={i * 0.04}>
-              <button
-                onClick={() => {
-                  const next = [...milestones];
-                  next[i] = !next[i];
-                  setMilestones(next);
-                }}
-                aria-pressed={milestones[i]}
-                className={`w-full text-left grid grid-cols-[80px_1fr_auto] items-center gap-6 p-6 rounded-2xl border transition-all duration-300 cursor-pointer ${
-                  milestones[i]
-                    ? "surface-2 border-accent/60 shadow-[0_0_24px_rgba(138,180,255,0.2)]"
-                    : "surface hairline hover:border-accent/40 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50"
-                }`}
-              >
+              <div className="w-full text-left grid grid-cols-[80px_1fr] items-start sm:items-center gap-6 p-6 rounded-2xl border surface hairline hover:border-accent/40 transition-all duration-300">
                 <div className="font-display text-xl text-muted-foreground">{p.phase}</div>
                 <div>
                   <div className="flex items-center gap-2.5 flex-wrap">
@@ -705,12 +693,7 @@ export function Results({
                     </div>
                   )}
                 </div>
-                <div
-                  className={`size-8 rounded-full border flex items-center justify-center transition-all duration-300 ${milestones[i] ? "bg-accent border-accent text-accent-foreground scale-110 shadow-[0_0_12px_rgba(138,180,255,0.6)]" : "hairline hover:border-accent/50"}`}
-                >
-                  {milestones[i] && "✓"}
-                </div>
-              </button>
+              </div>
             </Reveal>
           ))}
         </div>
@@ -1133,7 +1116,7 @@ function Dashboard({
       <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card label="Future readiness" value={`${readiness}`} sub="/ 100" />
         <Card label="Top match" value={top.career.name} sub={`${top.score}% fit`} />
-        <Card label="Roadmap progress" value={`${done}`} sub={`of ${milestones.length} phases`} />
+        <Card label="Roadmap Plan" value="6 Phases" sub="Actionable recommendation" />
         <Card
           label="Stream & Runway"
           value={profile.stream || "—"}
@@ -1158,11 +1141,7 @@ function Dashboard({
           </div>
           <ul className="mt-4 space-y-3 text-sm text-foreground/85">
             <li>Assessment completed</li>
-            <li>
-              {done > 0
-                ? `Marked ${done} roadmap phase${done > 1 ? "s" : ""} complete`
-                : "No roadmap phases marked yet"}
-            </li>
+            <li>Personalized career roadmap generated</li>
             <li>Profile saved locally</li>
           </ul>
         </div>

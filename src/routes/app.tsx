@@ -6,7 +6,7 @@ import {
   saveUserCareerData,
   saveRecommendationSnapshot,
 } from "@/lib/supabase/userDataService";
-import { useLocalStorage } from "@/lib/futurepath/storage";
+import { useLocalStorage, clearAllLocalCareerData } from "@/lib/futurepath/storage";
 import { EMPTY_PROFILE, rankCareers, type Profile } from "@/lib/futurepath/data";
 import { Assessment } from "@/components/futurepath/Assessment";
 import { Results } from "@/components/futurepath/Results";
@@ -238,8 +238,10 @@ function AuthenticatedApp() {
 
             <Button
               variant="outline"
-              onClick={() => {
-                signOut().then(() => navigate({ to: "/" }));
+              onClick={async () => {
+                clearAllLocalCareerData();
+                await signOut();
+                navigate({ to: "/" });
               }}
               className="px-3 py-1 text-xs shrink-0"
             >

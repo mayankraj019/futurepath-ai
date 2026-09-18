@@ -198,3 +198,29 @@ export function useLocalStorage<T>(
 
   return [value, updateValue, hydrated] as const;
 }
+
+/**
+ * Completely clears all local career recommendations and assessment state.
+ * Used during sign out so that private recommendations and assessment results
+ * disappear and do not linger on the client machine.
+ */
+export function clearAllLocalCareerData() {
+  if (typeof window === "undefined") return;
+  try {
+    const keysToRemove = [
+      "fp:profile",
+      "fp:milestones",
+      "fp:completed",
+      "fp:snapshot",
+      "futurepath_profile",
+      "futurepath_milestones",
+      "futurepath_completed",
+      "futurepath_snapshot",
+    ];
+    for (const k of keysToRemove) {
+      localStorage.removeItem(k);
+    }
+  } catch (err) {
+    console.warn("[FuturePath Storage] Error clearing local career data:", err);
+  }
+}
