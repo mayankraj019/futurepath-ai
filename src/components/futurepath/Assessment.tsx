@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import {
   AGE_RANGES,
+  COUNTRIES,
+  POPULAR_COUNTRIES,
   EDU_LEVELS,
   EMPTY_PROFILE,
   GOALS,
@@ -261,12 +263,51 @@ export function Assessment({
                         </Field>
                       </div>
                       <div className="md:col-span-2">
-                        <Field label="Target Market / Geography (for localized salaries & hiring)">
-                          <SelectChips
-                            options={LOCATIONS}
-                            value={profile.location || "Global / Remote"}
-                            onChange={(v) => updateProfile({ location: v })}
-                          />
+                        <Field label="Target Market / Country (for localized salaries & hiring)">
+                          <div className="relative">
+                            <select
+                              aria-label="Target Market Country"
+                              value={
+                                profile.location && profile.location !== "Global / Remote"
+                                  ? profile.location
+                                  : "India"
+                              }
+                              onChange={(e) => updateProfile({ location: e.target.value })}
+                              className="w-full bg-[#111] text-foreground border hairline rounded-xl px-4 py-3 cursor-pointer appearance-none text-sm font-medium hover:border-white/20 focus:outline-none focus:border-accent transition shadow-sm"
+                            >
+                              <optgroup
+                                label="Popular Countries"
+                                className="bg-[#18181b] text-accent font-semibold"
+                              >
+                                {POPULAR_COUNTRIES.map((c) => (
+                                  <option
+                                    key={`pop-${c}`}
+                                    value={c}
+                                    className="bg-[#141414] text-white py-1"
+                                  >
+                                    {c}
+                                  </option>
+                                ))}
+                              </optgroup>
+                              <optgroup
+                                label="All Countries (A–Z)"
+                                className="bg-[#18181b] text-accent font-semibold"
+                              >
+                                {COUNTRIES.map((c) => (
+                                  <option
+                                    key={c}
+                                    value={c}
+                                    className="bg-[#141414] text-white py-1"
+                                  >
+                                    {c}
+                                  </option>
+                                ))}
+                              </optgroup>
+                            </select>
+                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-muted-foreground text-xs">
+                              ▼
+                            </div>
+                          </div>
                         </Field>
                       </div>
                     </div>

@@ -81,24 +81,156 @@ export function getLocationDefaults(location: string): {
   symbol: string;
   rateMultiplier: number;
 } {
-  switch (location) {
-    case "India":
-      return { currency: "INR", symbol: "₹", rateMultiplier: 7.5 }; // in Lakhs per annum
-    case "United Kingdom":
-      return { currency: "GBP", symbol: "£", rateMultiplier: 0.8 };
-    case "European Union":
-      return { currency: "EUR", symbol: "€", rateMultiplier: 0.92 };
-    case "Canada":
-      return { currency: "CAD", symbol: "C$", rateMultiplier: 1.35 };
-    case "Australia":
-      return { currency: "AUD", symbol: "A$", rateMultiplier: 1.5 };
-    case "Singapore":
-      return { currency: "SGD", symbol: "S$", rateMultiplier: 1.35 };
-    case "United States":
-    case "Global / Remote":
-    default:
-      return { currency: "USD", symbol: "$", rateMultiplier: 1.0 };
+  const loc = (location || "").toLowerCase().trim();
+  if (loc.includes("india")) {
+    return { currency: "INR", symbol: "₹", rateMultiplier: 7.5 }; // in Lakhs per annum
   }
+  if (
+    loc.includes("uk") ||
+    loc.includes("united kingdom") ||
+    loc.includes("london") ||
+    loc.includes("britain") ||
+    loc.includes("scotland") ||
+    loc.includes("wales")
+  ) {
+    return { currency: "GBP", symbol: "£", rateMultiplier: 0.8 };
+  }
+  if (
+    loc.includes("europe") ||
+    loc.includes("germany") ||
+    loc.includes("france") ||
+    loc.includes("netherlands") ||
+    loc.includes("ireland") ||
+    loc.includes("spain") ||
+    loc.includes("italy") ||
+    loc.includes("belgium") ||
+    loc.includes("austria") ||
+    loc.includes("portugal") ||
+    loc.includes("greece") ||
+    loc.includes("finland") ||
+    loc.includes("slovakia") ||
+    loc.includes("slovenia") ||
+    loc.includes("estonia") ||
+    loc.includes("latvia") ||
+    loc.includes("lithuania") ||
+    loc.includes("cyprus") ||
+    loc.includes("malta") ||
+    loc.includes("luxembourg")
+  ) {
+    return { currency: "EUR", symbol: "€", rateMultiplier: 0.92 };
+  }
+  if (loc.includes("canada") || loc.includes("toronto") || loc.includes("vancouver")) {
+    return { currency: "CAD", symbol: "C$", rateMultiplier: 1.35 };
+  }
+  if (loc.includes("australia") || loc.includes("sydney") || loc.includes("melbourne")) {
+    return { currency: "AUD", symbol: "A$", rateMultiplier: 1.5 };
+  }
+  if (loc.includes("new zealand")) {
+    return { currency: "NZD", symbol: "NZ$", rateMultiplier: 1.65 };
+  }
+  if (loc.includes("singapore")) {
+    return { currency: "SGD", symbol: "S$", rateMultiplier: 1.35 };
+  }
+  if (loc.includes("uae") || loc.includes("emirates") || loc.includes("dubai")) {
+    return { currency: "AED", symbol: "AED ", rateMultiplier: 3.67 };
+  }
+  if (loc.includes("saudi")) {
+    return { currency: "SAR", symbol: "SAR ", rateMultiplier: 3.75 };
+  }
+  if (loc.includes("qatar")) {
+    return { currency: "QAR", symbol: "QAR ", rateMultiplier: 3.64 };
+  }
+  if (loc.includes("kuwait")) {
+    return { currency: "KWD", symbol: "KWD ", rateMultiplier: 0.31 };
+  }
+  if (loc.includes("japan") || loc.includes("tokyo")) {
+    return { currency: "JPY", symbol: "¥", rateMultiplier: 155 };
+  }
+  if (loc.includes("china")) {
+    return { currency: "CNY", symbol: "¥", rateMultiplier: 7.2 };
+  }
+  if (loc.includes("hong kong")) {
+    return { currency: "HKD", symbol: "HK$", rateMultiplier: 7.8 };
+  }
+  if (loc.includes("taiwan")) {
+    return { currency: "TWD", symbol: "NT$", rateMultiplier: 32 };
+  }
+  if (loc.includes("korea")) {
+    return { currency: "KRW", symbol: "₩", rateMultiplier: 1350 };
+  }
+  if (loc.includes("switzerland") || loc.includes("swiss")) {
+    return { currency: "CHF", symbol: "CHF ", rateMultiplier: 0.88 };
+  }
+  if (loc.includes("sweden")) {
+    return { currency: "SEK", symbol: "kr ", rateMultiplier: 10.5 };
+  }
+  if (loc.includes("norway")) {
+    return { currency: "NOK", symbol: "kr ", rateMultiplier: 10.8 };
+  }
+  if (loc.includes("denmark")) {
+    return { currency: "DKK", symbol: "kr ", rateMultiplier: 6.9 };
+  }
+  if (loc.includes("poland")) {
+    return { currency: "PLN", symbol: "zł ", rateMultiplier: 4.0 };
+  }
+  if (loc.includes("czech")) {
+    return { currency: "CZK", symbol: "Kč ", rateMultiplier: 23 };
+  }
+  if (loc.includes("hungary")) {
+    return { currency: "HUF", symbol: "Ft ", rateMultiplier: 360 };
+  }
+  if (loc.includes("turkey") || loc.includes("türkiye")) {
+    return { currency: "TRY", symbol: "₺", rateMultiplier: 34 };
+  }
+  if (loc.includes("israel")) {
+    return { currency: "ILS", symbol: "₪", rateMultiplier: 3.7 };
+  }
+  if (loc.includes("brazil")) {
+    return { currency: "BRL", symbol: "R$", rateMultiplier: 5.4 };
+  }
+  if (loc.includes("mexico")) {
+    return { currency: "MXN", symbol: "Mex$", rateMultiplier: 19 };
+  }
+  if (loc.includes("south africa")) {
+    return { currency: "ZAR", symbol: "R ", rateMultiplier: 18 };
+  }
+  if (loc.includes("nigeria")) {
+    return { currency: "NGN", symbol: "₦", rateMultiplier: 1600 };
+  }
+  if (loc.includes("kenya")) {
+    return { currency: "KES", symbol: "KSh ", rateMultiplier: 130 };
+  }
+  if (loc.includes("egypt")) {
+    return { currency: "EGP", symbol: "E£", rateMultiplier: 48 };
+  }
+  if (loc.includes("pakistan")) {
+    return { currency: "PKR", symbol: "Rs ", rateMultiplier: 278 };
+  }
+  if (loc.includes("bangladesh")) {
+    return { currency: "BDT", symbol: "৳", rateMultiplier: 118 };
+  }
+  if (loc.includes("sri lanka")) {
+    return { currency: "LKR", symbol: "Rs ", rateMultiplier: 300 };
+  }
+  if (loc.includes("indonesia")) {
+    return { currency: "IDR", symbol: "Rp ", rateMultiplier: 15800 };
+  }
+  if (loc.includes("malaysia")) {
+    return { currency: "MYR", symbol: "RM ", rateMultiplier: 4.4 };
+  }
+  if (loc.includes("philippines")) {
+    return { currency: "PHP", symbol: "₱", rateMultiplier: 56 };
+  }
+  if (loc.includes("thailand")) {
+    return { currency: "THB", symbol: "฿", rateMultiplier: 35 };
+  }
+  if (loc.includes("vietnam")) {
+    return { currency: "VND", symbol: "₫", rateMultiplier: 24500 };
+  }
+  if (loc.includes("russia")) {
+    return { currency: "RUB", symbol: "₽", rateMultiplier: 90 };
+  }
+  return { currency: "USD", symbol: "$", rateMultiplier: 1.0 };
 }
 
 /**

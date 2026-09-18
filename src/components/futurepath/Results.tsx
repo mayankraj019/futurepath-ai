@@ -4,7 +4,9 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import {
   CAREERS,
   CATEGORIES,
+  COUNTRIES,
   LOCATIONS,
+  POPULAR_COUNTRIES,
   type Career,
   type Profile,
   type CareerMatchResult,
@@ -48,7 +50,7 @@ function AnimatedNumber({ value, duration = 1200 }: { value: number; duration?: 
     return () => cancelAnimationFrame(raf);
   }, [value, duration]);
 
-  return <>{val}</>;
+  return <span>{val}</span>;
 }
 
 export function Results({
@@ -81,7 +83,7 @@ export function Results({
 
   // Location grounding state
   const [selectedLocation, setSelectedLocation] = useState<string>(
-    profile.location || "Global / Remote",
+    profile.location && profile.location !== "Global / Remote" ? profile.location : "India",
   );
 
   // Dynamic recommendations fetched via Gemini API
@@ -125,9 +127,9 @@ export function Results({
   }, [profile, top]);
 
   const [dynamicMarket, setDynamicMarket] = useState<DynamicMarketIntelligence | null>(() => {
-    return top
-      ? generateLocalMarketIntelligence(top.career, profile.location || "Global / Remote", profile)
-      : null;
+    const loc =
+      profile.location && profile.location !== "Global / Remote" ? profile.location : "India";
+    return top ? generateLocalMarketIntelligence(top.career, loc, profile) : null;
   });
   const [loadingMarket, setLoadingMarket] = useState(false);
 
@@ -351,26 +353,64 @@ export function Results({
 
             {top.realWorldPrediction && (
               <div className="mt-8 surface hairline border rounded-2xl p-5 space-y-4">
-                {/* Location Quick Switcher */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b hairline">
-                  <span className="text-[11px] text-muted-foreground font-medium">
-                    Market Location:
-                  </span>
-                  <div className="flex flex-wrap gap-1">
-                    {LOCATIONS.slice(0, 6).map((loc) => (
-                      <button
-                        key={loc}
-                        type="button"
-                        onClick={() => handleLocationChange(loc)}
-                        className={`text-[10px] px-2.5 py-0.5 rounded-full border transition cursor-pointer ${
-                          selectedLocation === loc
-                            ? "bg-foreground text-background font-semibold border-foreground"
-                            : "text-muted-foreground hover:text-foreground border-white/10 hover:border-white/25"
-                        }`}
+                {/* Market Location Selector */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b hairline">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-muted-foreground font-medium">
+                      Market Location:
+                    </span>
+                    <div className="relative inline-block">
+                      <select
+                        aria-label="Select Country"
+                        value={selectedLocation}
+                        onChange={(e) => handleLocationChange(e.target.value)}
+                        className="text-[11px] font-semibold bg-[#111] text-foreground border hairline rounded-lg pl-2.5 pr-6 py-1 cursor-pointer appearance-none hover:border-accent/50 focus:outline-none focus:border-accent transition shadow-sm max-w-[190px] truncate"
                       >
-                        {loc}
-                      </button>
-                    ))}
+                        <optgroup
+                          label="Popular Markets"
+                          className="bg-[#18181b] text-accent font-semibold"
+                        >
+                          {POPULAR_COUNTRIES.map((c) => (
+                            <option key={`pop-${c}`} value={c} className="bg-[#141414] text-white">
+                              {c}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup
+                          label="All Countries (A–Z)"
+                          className="bg-[#18181b] text-accent font-semibold"
+                        >
+                          {COUNTRIES.map((c) => (
+                            <option key={c} value={c} className="bg-[#141414] text-white">
+                              {c}
+                            </option>
+                          ))}
+                        </optgroup>
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-muted-foreground text-[8px]">
+                        ▼
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Top Market Quick Switchers */}
+                  <div className="flex flex-wrap gap-1 items-center">
+                    {["India", "United States", "United Kingdom", "Canada", "European Union"].map(
+                      (loc) => (
+                        <button
+                          key={loc}
+                          type="button"
+                          onClick={() => handleLocationChange(loc)}
+                          className={`text-[10px] px-2.5 py-0.5 rounded-full border transition cursor-pointer font-medium ${
+                            selectedLocation === loc
+                              ? "bg-foreground text-background font-semibold border-foreground shadow-sm"
+                              : "text-muted-foreground hover:text-foreground border-white/10 hover:border-white/25"
+                          }`}
+                        >
+                          {loc}
+                        </button>
+                      ),
+                    )}
                   </div>
                 </div>
 
@@ -872,22 +912,10 @@ function formatCareerSalary(amount: number, type: "mid" | "senior", location?: s
       type === "mid" ? Math.round(amount * 0.12 * 10) / 10 : Math.round(amount * 0.18 * 10) / 10;
     return `₹${lpa}${type === "senior" ? "+" : ""} LPA`;
   }
-  if (loc.currency === "GBP") {
-    return `£${Math.round(amount * loc.rateMultiplier)}k`;
+  if (loc.currency === "JPY") {
+    return `¥${Math.round(amount * loc.rateMultiplier)}k`;
   }
-  if (loc.currency === "EUR") {
-    return `€${Math.round(amount * loc.rateMultiplier)}k`;
-  }
-  if (loc.currency === "CAD") {
-    return `C$${Math.round(amount * loc.rateMultiplier)}k`;
-  }
-  if (loc.currency === "AUD") {
-    return `A$${Math.round(amount * loc.rateMultiplier)}k`;
-  }
-  if (loc.currency === "SGD") {
-    return `S$${Math.round(amount * loc.rateMultiplier)}k`;
-  }
-  return `$${amount}k`;
+  return `${loc.symbol}${Math.round(amount * loc.rateMultiplier)}k`;
 }
 
 function CareerExplorer({
