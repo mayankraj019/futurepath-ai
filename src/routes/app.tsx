@@ -207,25 +207,9 @@ function AuthenticatedApp() {
             <span className="hidden sm:inline text-xs uppercase tracking-widest text-muted-foreground/70 border-l border-white/15 pl-4">
               Workspace
             </span>
-
-            {/* Desktop Back Link */}
-            <Link
-              to="/"
-              className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 transition-all hover:scale-[1.02]"
-            >
-              <span>←</span> Back to Home
-            </Link>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 text-sm">
-            {/* Mobile Back Link */}
-            <Link
-              to="/"
-              className="md:hidden inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2.5 py-1 rounded-full bg-white/5 border border-white/10"
-            >
-              <span>←</span> Home
-            </Link>
-
             {/* User Profile Pill - Stable position and shrink-resistant */}
             <div className="flex items-center gap-2 shrink-0 select-none">
               <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-foreground uppercase shrink-0">
