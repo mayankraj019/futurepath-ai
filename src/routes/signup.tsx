@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import { Logo } from "@/components/futurepath/Logo";
@@ -37,11 +37,11 @@ function SignupPage() {
   const redirectPath = searchParams?.get("redirect") || "/";
 
   // Redirect if already authenticated
-  if (authenticated && !verificationPending) {
-    if (typeof window !== "undefined") {
+  useEffect(() => {
+    if (authenticated && !verificationPending && typeof window !== "undefined") {
       navigate({ href: redirectPath });
     }
-  }
+  }, [authenticated, verificationPending, navigate, redirectPath]);
 
   const validate = (): string | null => {
     if (!email.trim()) return "Please enter your email address.";

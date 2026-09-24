@@ -19,13 +19,15 @@ const supabaseAnonKey = getEnvVar("VITE_SUPABASE_ANON_KEY");
  * Checks if valid Supabase configuration is present.
  */
 export function isSupabaseConfigured(): boolean {
+  const url = supabaseUrl || getEnvVar("VITE_SUPABASE_URL");
+  const key = supabaseAnonKey || getEnvVar("VITE_SUPABASE_ANON_KEY");
   return (
-    typeof supabaseUrl === "string" &&
-    supabaseUrl.length > 0 &&
-    !supabaseUrl.includes("your-project-id") &&
-    typeof supabaseAnonKey === "string" &&
-    supabaseAnonKey.length > 0 &&
-    !supabaseAnonKey.includes("your-supabase-anon-key")
+    typeof url === "string" &&
+    url.length > 0 &&
+    !url.includes("your-project-id") &&
+    typeof key === "string" &&
+    key.length > 0 &&
+    !key.includes("your-supabase-anon-key")
   );
 }
 
@@ -35,11 +37,13 @@ let clientInstance: SupabaseClient<Database> | null = null;
 export function getSupabaseClient(): SupabaseClient<Database> {
   if (clientInstance) return clientInstance;
 
+  const url = supabaseUrl || getEnvVar("VITE_SUPABASE_URL");
+  const key = supabaseAnonKey || getEnvVar("VITE_SUPABASE_ANON_KEY");
+  const configured = isSupabaseConfigured();
+
   // Gracefully provide a dummy URL / Key during SSR or pre-config if env is unset
-  const validUrl = isSupabaseConfigured()
-    ? supabaseUrl
-    : "https://placeholder-futurepath.supabase.co";
-  const validKey = isSupabaseConfigured() ? supabaseAnonKey : "placeholder-key";
+  const validUrl = configured ? url : "https://placeholder-futurepath.supabase.co";
+  const validKey = configured ? key : "placeholder-key";
 
   clientInstance = createClient<Database>(validUrl, validKey, {
     auth: {

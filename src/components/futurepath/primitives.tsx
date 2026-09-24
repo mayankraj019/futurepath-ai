@@ -63,6 +63,7 @@ export function Chip({
   onClick,
   children,
   ariaLabel,
+  shortcut,
 }: {
   active?: boolean;
   onClick?: () => void;
@@ -79,13 +80,18 @@ export function Chip({
       whileHover={{ scale: 1.04, y: -1 }}
       whileTap={{ scale: 0.96 }}
       transition={{ type: "spring", stiffness: 450, damping: 22 }}
-      className={`px-4 py-2 rounded-full text-sm border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer ${
+      className={`px-4 py-2 rounded-full text-sm border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer inline-flex items-center gap-2 ${
         active
           ? "bg-accent text-accent-foreground border-accent shadow-[0_0_20px_rgba(138,180,255,0.45)]"
           : "surface text-foreground/80 hairline hover:text-foreground hover:border-foreground/40 hover:bg-white/10 hover:shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
       }`}
     >
-      {children}
+      <span>{children}</span>
+      {shortcut !== undefined && (
+        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-muted-foreground font-mono">
+          {shortcut}
+        </span>
+      )}
     </motion.button>
   );
 }
