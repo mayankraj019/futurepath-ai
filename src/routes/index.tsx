@@ -20,13 +20,13 @@ const DEFAULT_MILESTONES: boolean[] = [false, false, false, false, false, false]
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "FuturePath AI" },
+      { title: "FuturePath" },
       {
         name: "description",
         content:
           "Find career paths, opportunities, and personalized growth plans tailored to your unique strengths, interests, and ambitions.",
       },
-      { property: "og:title", content: "FuturePath AI" },
+      { property: "og:title", content: "FuturePath" },
       { property: "og:description", content: "Discover the future that's right for you." },
     ],
   }),
@@ -389,7 +389,7 @@ function Footer() {
       <div className="container-x flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-3">
           <Logo size={20} />
-          <span>© {new Date().getFullYear()} FuturePath AI</span>
+          <span>© {new Date().getFullYear()} FuturePath</span>
         </div>
         <div>Built for explorers, switchers, and dreamers.</div>
       </div>

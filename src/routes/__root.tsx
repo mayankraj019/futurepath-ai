@@ -80,14 +80,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "FuturePath AI" },
+      { title: "FuturePath" },
       {
         name: "description",
         content:
-          "FuturePath AI helps you discover careers, identify skill gaps, and build a personalized roadmap for your future.",
+          "FuturePath helps you discover careers, identify skill gaps, and build a personalized roadmap for your future.",
       },
-      { name: "author", content: "FuturePath AI" },
-      { property: "og:title", content: "FuturePath AI" },
+      { name: "author", content: "FuturePath" },
+      { property: "og:title", content: "FuturePath" },
       { property: "og:description", content: "Discover the future that's right for you." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

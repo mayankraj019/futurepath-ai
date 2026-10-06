@@ -18,10 +18,10 @@ const DEFAULT_MILESTONES: boolean[] = [false, false, false, false, false, false]
 export const Route = createFileRoute("/app")({
   head: () => ({
     meta: [
-      { title: "Workspace — FuturePath AI" },
+      { title: "Workspace — FuturePath" },
       {
         name: "description",
-        content: "Your authenticated FuturePath career workspace and AI roadmaps.",
+        content: "Your authenticated FuturePath career workspace and personalized roadmaps.",
       },
     ],
   }),

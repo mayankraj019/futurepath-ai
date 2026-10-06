@@ -8,7 +8,7 @@ import { Button, Eyebrow } from "@/components/futurepath/primitives";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign In — FuturePath AI" },
+      { title: "Sign In — FuturePath" },
       {
         name: "description",
         content:

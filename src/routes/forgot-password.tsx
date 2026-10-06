@@ -8,8 +8,8 @@ import { Button, Eyebrow } from "@/components/futurepath/primitives";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Forgot Password — FuturePath AI" },
-      { name: "description", content: "Reset your FuturePath AI account password." },
+      { title: "Forgot Password — FuturePath" },
+      { name: "description", content: "Reset your FuturePath account password." },
     ],
   }),
   component: ForgotPasswordPage,
