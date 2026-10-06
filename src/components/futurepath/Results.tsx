@@ -29,6 +29,7 @@ import {
   getDynamicRecommendations,
 } from "@/lib/futurepath/serverMarketFn";
 import { Button, Eyebrow, Reveal, Section } from "./primitives";
+import { PrintReport } from "./PrintReport";
 
 /**
  * Isolated leaf component for animated number count-up.
@@ -261,8 +262,17 @@ export function Results({
       });
   }, [ranked, top.career.id, dynamicRecs]);
 
+  const enrichedTop = useMemo(() => {
+    if (!top) return top;
+    return {
+      ...top,
+      realWorldPrediction: prediction || top.realWorldPrediction,
+    };
+  }, [top, prediction]);
+
   return (
     <div id="results">
+      <div className="screen-only">
       {/* Top match reveal */}
       <Section>
         <Reveal>
@@ -804,6 +814,17 @@ export function Results({
         top={top}
         milestones={milestones}
         onReset={onReset}
+      />
+      </div>
+
+      {/* High-Fidelity Downloadable Print Report with FuturePath Watermark */}
+      <PrintReport
+        profile={profile}
+        top={enrichedTop}
+        roadmap={roadmap}
+        learningRecs={learningRecs}
+        dynamicMarket={dynamicMarket}
+        selectedLocation={selectedLocation}
       />
     </div>
   );

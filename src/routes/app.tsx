@@ -194,7 +194,7 @@ function AuthenticatedApp() {
   return (
     <main className="min-h-screen">
       {/* Authenticated Workspace Header */}
-      <header className="sticky top-0 inset-x-0 z-50 bg-background/80 backdrop-blur-xl border-b border-white/10 py-3.5 shadow-2xl shadow-black/40">
+      <header className="sticky top-0 inset-x-0 z-50 bg-background/80 backdrop-blur-xl border-b border-white/10 py-3.5 shadow-2xl shadow-black/40 no-print">
         <div className="container-x flex items-center justify-between">
           <div className="flex items-center gap-4 md:gap-6">
             <Link
@@ -237,30 +237,32 @@ function AuthenticatedApp() {
 
       {/* Main Workspace Body */}
       <div className="pt-8 pb-16">
-        <div className="container-x mb-8">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
-            <Link to="/" className="hover:text-foreground transition flex items-center gap-1">
-              <span>←</span> Return to Home
-            </Link>
-            <span>/</span>
-            <span className="text-foreground font-medium">Workspace</span>
+        <div className="no-print">
+          <div className="container-x mb-8">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+              <Link to="/" className="hover:text-foreground transition flex items-center gap-1">
+                <span>←</span> Return to Home
+              </Link>
+              <span>/</span>
+              <span className="text-foreground font-medium">Workspace</span>
+            </div>
+
+            <Eyebrow>Authenticated Session</Eyebrow>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
+              Welcome, {displayName}.
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your career profile and roadmap are safely synchronized with the cloud.
+            </p>
           </div>
 
-          <Eyebrow>Authenticated Session</Eyebrow>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
-            Welcome, {displayName}.
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Your career profile and roadmap are safely synchronized with the cloud.
-          </p>
+          <Assessment
+            profile={localProfile}
+            setProfile={handleProfileChange}
+            onComplete={handleComplete}
+            onReset={handleReset}
+          />
         </div>
-
-        <Assessment
-          profile={localProfile}
-          setProfile={handleProfileChange}
-          onComplete={handleComplete}
-          onReset={handleReset}
-        />
 
         {localCompleted && (
           <div ref={resultsRef}>

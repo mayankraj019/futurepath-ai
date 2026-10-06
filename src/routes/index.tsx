@@ -169,22 +169,24 @@ function Index() {
   return (
     <main>
       <Nav onSignOut={handleSignOut} />
-      <Hero
-        onStart={() =>
-          document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })
-        }
-        onExplore={() =>
-          document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }) ??
-          document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })
-        }
-      />
-      <Storytelling />
-      <Assessment
-        profile={profile}
-        setProfile={handleProfileChange}
-        onComplete={handleComplete}
-        onReset={handleReset}
-      />
+      <div className="no-print">
+        <Hero
+          onStart={() =>
+            document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })
+          }
+          onExplore={() =>
+            document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }) ??
+            document.getElementById("assessment")?.scrollIntoView({ behavior: "smooth" })
+          }
+        />
+        <Storytelling />
+        <Assessment
+          profile={profile}
+          setProfile={handleProfileChange}
+          onComplete={handleComplete}
+          onReset={handleReset}
+        />
+      </div>
 
       {completed && (
         <div ref={resultsRef}>

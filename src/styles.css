@@ -145,8 +145,95 @@
   }
 }
 
-@media print {
-  .no-print {
+@media screen {
+  .print-report-container {
     display: none !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 14mm;
+  }
+
+  html,
+  body {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide screen-only interactive UI, navigation, assessment, and storytelling */
+  .screen-only,
+  .no-print,
+  header,
+  nav,
+  footer,
+  #hero,
+  #story,
+  #assessment,
+  .contain-strict {
+    display: none !important;
+  }
+
+  /* Render printable executive report */
+  .print-report-container {
+    display: block !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .print-page {
+    page-break-after: always;
+    break-after: page;
+    position: relative;
+    box-sizing: border-box;
+    min-height: 270mm;
+  }
+
+  .print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .print-avoid-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* FuturePath Watermark */
+  .print-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-35deg);
+    font-size: 78pt;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: rgba(15, 23, 42, 0.045);
+    text-transform: uppercase;
+    user-select: none;
+    pointer-events: none;
+    z-index: 0;
+    white-space: nowrap;
+  }
+
+  .print-page > *:not(.print-watermark) {
+    position: relative;
+    z-index: 1;
   }
 }
