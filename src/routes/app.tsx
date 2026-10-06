@@ -40,6 +40,7 @@ function AuthenticatedApp() {
     DEFAULT_MILESTONES,
   );
   const [localCompleted, setLocalCompleted] = useLocalStorage<boolean>("fp:completed", false);
+  const [avatarUrl] = useLocalStorage<string>("fp:avatar", "");
 
   const [synced, setSynced] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -235,8 +236,12 @@ function AuthenticatedApp() {
               title="Go to Profile & Activities"
               className="flex items-center gap-2 shrink-0 select-none hover:opacity-80 transition cursor-pointer"
             >
-              <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-foreground uppercase shrink-0">
-                {displayName[0]}
+              <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-foreground uppercase shrink-0 overflow-hidden">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                ) : (
+                  displayName[0]
+                )}
               </div>
               <span className="hidden md:inline text-xs text-muted-foreground font-medium truncate max-w-[180px]">
                 {displayName}

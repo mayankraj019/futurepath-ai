@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/supabase/AuthContext";
+import { supabase } from "@/lib/supabase/client";
 import {
   getUserActivities,
   recordUserActivity,
@@ -53,6 +54,11 @@ function ProfilePage() {
   const [loadingActivities, setLoadingActivities] = useState(true);
   const [activityFilter, setActivityFilter] = useState<"ALL" | "ASSESSMENT" | "MILESTONES" | "SYSTEM">("ALL");
 
+  // Avatar profile picture state
+  const [avatarUrl, setAvatarUrl] = useLocalStorage<string>("fp:avatar", "");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+
   // Edit display name state
   const [isEditingName, setIsEditingName] = useState(false);
   const [displayNameInput, setDisplayNameInput] = useState("");
@@ -72,6 +78,18 @@ function ProfilePage() {
       setMilestones(res.milestones);
       setCompleted(res.completed);
     });
+
+    // Also pull cloud avatar_url if available
+    supabase
+      .from("profiles")
+      .select("avatar_url")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.avatar_url) {
+          setAvatarUrl(data.avatar_url);
+        }
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, user?.id]);
 
@@ -135,6 +153,70 @@ function ProfilePage() {
     } finally {
       setIsSavingName(false);
     }
+  };
+
+  // Handle Profile Picture Selection & Compression
+  const handlePhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert("Please choose an image under 10MB.");
+      return;
+    }
+
+    setIsUploadingPhoto(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const rawData = event.target?.result as string;
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement("canvas");
+          const size = 320;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            const minDim = Math.min(img.width, img.height);
+            const sx = (img.width - minDim) / 2;
+            const sy = (img.height - minDim) / 2;
+            ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+            const optimizedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+
+            setAvatarUrl(optimizedDataUrl);
+            if (user?.id) {
+              await updateUserProfile(user.id, { avatar_url: optimizedDataUrl });
+            }
+            await recordUserActivity(user?.id, {
+              type: "PROFILE_UPDATED",
+              title: "Profile photo updated",
+              description: "Uploaded and set a new candidate profile picture.",
+            });
+            loadActivities();
+          }
+          setIsUploadingPhoto(false);
+        };
+        img.src = rawData;
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      console.warn("Failed to process profile picture:", err);
+      setIsUploadingPhoto(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setAvatarUrl("");
+    if (user?.id) {
+      await updateUserProfile(user.id, { avatar_url: "" });
+    }
+    await recordUserActivity(user?.id, {
+      type: "PROFILE_UPDATED",
+      title: "Profile photo removed",
+      description: "Reverted candidate avatar to initial monogram.",
+    });
+    loadActivities();
   };
 
   // Open edit modal
@@ -272,33 +354,67 @@ function ProfilePage() {
         </div>
       </header>
 
-      <div className="container-x pt-8 md:pt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 mb-6">
-          <Link to="/" className="hover:text-slate-200 transition">FuturePath</Link>
-          <span>/</span>
-          <Link to="/app" className="hover:text-slate-200 transition">Workspace</Link>
-          <span>/</span>
-          <span className="text-slate-100 font-semibold">Candidate Profile</span>
-        </div>
-
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
         {/* ========================================================================= */}
         {/* EXECUTIVE PORTFOLIO HERO BANNER                                          */}
         {/* ========================================================================= */}
-        <div className="relative rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#111622]/90 to-[#0b0e17]/90 backdrop-blur-xl p-6 sm:p-8 shadow-2xl mb-8 overflow-hidden">
+        <div className="relative rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#111622]/90 to-[#0b0e17]/90 backdrop-blur-xl p-6 sm:p-8 shadow-2xl overflow-hidden">
           {/* Subtle Ambient Sheen */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             {/* Identity Info */}
             <div className="flex items-start sm:items-center gap-5">
-              <div className="relative shrink-0">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border border-white/20 flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-white shadow-xl shadow-black/40 ring-1 ring-white/10">
-                  {(userDisplayName[0] || "C").toUpperCase()}
+              {/* Profile Picture / Avatar with Upload Trigger */}
+              <div className="relative shrink-0 group">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoSelected}
+                  className="hidden"
+                />
+
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border border-white/20 flex items-center justify-center shadow-xl shadow-black/40 ring-1 ring-white/10 overflow-hidden cursor-pointer relative"
+                  title="Click to upload profile photo"
+                >
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={userDisplayName}
+                      className="w-full h-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <span className="text-2xl sm:text-3xl font-extrabold text-white">
+                      {(userDisplayName[0] || "C").toUpperCase()}
+                    </span>
+                  )}
+
+                  {/* Hover Camera Overlay */}
+                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-semibold backdrop-blur-[2px]">
+                    <span className="text-base">📷</span>
+                    <span>Upload</span>
+                  </div>
+
+                  {/* Loading Spinner */}
+                  {isUploadingPhoto && (
+                    <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-20">
+                      <div className="w-5 h-5 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+                    </div>
+                  )}
                 </div>
-                <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#0e121c] flex items-center justify-center" title="Active Verified Profile">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                </div>
+
+                {/* Camera quick-action badge button */}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/25 flex items-center justify-center text-[10px] text-white shadow-lg cursor-pointer transition hover:scale-110"
+                  title="Change photo"
+                >
+                  📷
+                </button>
               </div>
 
               <div>
@@ -357,7 +473,18 @@ function ProfilePage() {
             </div>
 
             {/* Quick Actions */}
-            <div className="flex items-center gap-2.5 shrink-0 pt-2 md:pt-0">
+            <div className="flex items-center gap-2.5 shrink-0 pt-2 md:pt-0 flex-wrap sm:flex-nowrap">
+              {avatarUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  className="px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-red-400 hover:bg-white/5 border border-transparent hover:border-red-500/20 transition cursor-pointer"
+                  title="Remove custom photo"
+                >
+                  Remove Photo
+                </button>
+              )}
+
               <button
                 onClick={handleOpenEditProfile}
                 className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
@@ -375,12 +502,111 @@ function ProfilePage() {
           </div>
         </div>
 
+        {/* ========================================================================= */}
+        {/* TWO-COLUMN PROFILE CONTENT: DETAILS SHEET & AUDIT HISTORY                */}
+        {/* ========================================================================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* LEFT COLUMN (5 COLS): PROFILE DETAILS SHEET */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#0c101a]/90 backdrop-blur-xl p-6 shadow-xl">
+              <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+                <div>
+                  <h2 className="text-base font-bold text-white tracking-tight">
+                    Profile Information
+                  </h2>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Personal and academic career parameters.
+                  </p>
+                </div>
+                <button
+                  onClick={handleOpenEditProfile}
+                  className="text-xs text-accent hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                >
+                  Edit ✎
+                </button>
+              </div>
 
-        {/* ========================================================================= */}
-        {/* ACTIVITY AUDIT TIMELINE                                                   */}
-        {/* ========================================================================= */}
-        <div className="max-w-4xl mx-auto">
-          <div className="space-y-6">
+              {/* Specification Definition Rows */}
+              <div className="divide-y divide-white/[0.06] text-xs">
+                <div className="py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-400">Full Name</span>
+                  <span className="text-white font-medium text-right truncate">{userDisplayName}</span>
+                </div>
+                <div className="py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-400">Account Email</span>
+                  <span className="text-white font-medium font-mono text-[11px] text-right truncate">{userEmail}</span>
+                </div>
+                <div className="py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-400">Highest Education</span>
+                  <span className="text-white font-medium text-right">{formatEducation(profile.education)}</span>
+                </div>
+                <div className="py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-400">Academic Stream</span>
+                  <span className="text-white font-medium text-right">{profile.stream || "General / Technology"}</span>
+                </div>
+                <div className="py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-400">Target Country</span>
+                  <span className="text-white font-medium text-right">{profile.location || "India"}</span>
+                </div>
+                <div className="py-3 flex items-center justify-between gap-4">
+                  <span className="text-slate-400">Work Style</span>
+                  <span className="text-white font-medium text-right">{profile.workPref || "Flexible / Hybrid"}</span>
+                </div>
+              </div>
+
+              {/* Tags / Pills for Traits & Interests */}
+              {((profile.interests && profile.interests.length > 0) || (profile.traits && profile.traits.length > 0)) && (
+                <div className="pt-4 border-t border-white/[0.06] space-y-3">
+                  {profile.interests && profile.interests.length > 0 && (
+                    <div>
+                      <span className="text-[10.5px] uppercase tracking-wider font-semibold text-slate-400 block mb-1.5">
+                        Domain Interests
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {profile.interests.map((interest) => (
+                          <span
+                            key={interest}
+                            className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-slate-300 font-medium"
+                          >
+                            {interest}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {profile.traits && profile.traits.length > 0 && (
+                    <div>
+                      <span className="text-[10.5px] uppercase tracking-wider font-semibold text-slate-400 block mb-1.5">
+                        Strengths & Traits
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {profile.traits.map((trait) => (
+                          <span
+                            key={trait}
+                            className="px-2 py-0.5 rounded-md bg-accent/10 border border-accent/20 text-[11px] text-accent font-medium"
+                          >
+                            {trait}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Helper tip */}
+              <div className="mt-5 rounded-xl bg-white/[0.02] border border-white/[0.06] p-3 text-[11px] text-slate-400 leading-relaxed flex items-start gap-2">
+                <span className="text-accent shrink-0">💡</span>
+                <span>
+                  Recommendations dynamically recalculate when you update these parameters in the workspace or profile settings.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN (7 COLS): ACTIVITY AUDIT TIMELINE */}
+          <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl border border-white/[0.08] bg-[#0c101a]/90 backdrop-blur-xl p-6 shadow-xl">
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                 <div>
@@ -401,12 +627,12 @@ function ProfilePage() {
               </div>
 
               {/* Filter Tabs */}
-              <div className="mt-4 flex items-center gap-1.5 border-b border-white/[0.06] pb-3 text-[11px] font-medium text-slate-400">
+              <div className="mt-4 flex items-center gap-1.5 border-b border-white/[0.06] pb-3 text-[11px] font-medium text-slate-400 overflow-x-auto">
                 {(["ALL", "ASSESSMENT", "MILESTONES", "SYSTEM"] as const).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActivityFilter(tab)}
-                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap ${
                       activityFilter === tab
                         ? "bg-white/10 text-white font-semibold"
                         : "hover:text-slate-200 hover:bg-white/5"

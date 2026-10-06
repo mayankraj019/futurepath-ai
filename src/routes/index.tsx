@@ -234,6 +234,8 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
   const displayName =
     (user?.user_metadata?.display_name as string) || user?.email?.split("@")[0] || "Explorer";
 
+  const [avatarUrl] = useLocalStorage<string>("fp:avatar", "");
+
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 no-print transition-all duration-300 ${
@@ -288,9 +290,13 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
               <Link
                 to="/profile"
                 title={`Profile: ${user?.email || ""}`}
-                className="w-7 h-7 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-semibold text-primary uppercase select-none hover:scale-105 transition-transform"
+                className="w-7 h-7 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-semibold text-primary uppercase select-none hover:scale-105 transition-transform overflow-hidden"
               >
-                {displayName[0]}
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                ) : (
+                  displayName[0]
+                )}
               </Link>
             </div>
           ) : (
