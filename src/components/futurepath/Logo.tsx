@@ -11,16 +11,18 @@ export function Logo({
   className = "",
   size = 32,
   withWordmark = false,
+  withAi = false,
 }: {
   className?: string;
   size?: number;
   withWordmark?: boolean;
+  withAi?: boolean;
 }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <img
         src={`${logoSrc}?v=3`}
-        alt="FuturePath AI"
+        alt="FuturePath"
         width={size}
         height={size}
         style={{ width: size, height: size }}
@@ -29,7 +31,7 @@ export function Logo({
       />
       {withWordmark && (
         <span className="font-display text-lg font-medium tracking-tight text-foreground flex items-center gap-1.5">
-          FuturePath <span className="text-muted-foreground font-normal">AI</span>
+          FuturePath{withAi && <span className="text-muted-foreground font-normal"> AI</span>}
         </span>
       )}
     </span>

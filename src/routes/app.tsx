@@ -200,7 +200,7 @@ function AuthenticatedApp() {
             <Link
               to="/"
               className="hover:opacity-90 transition flex items-center"
-              title="Go to FuturePath AI Home"
+              title="Go to FuturePath Home"
             >
               <Logo size={28} withWordmark />
             </Link>
