@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from "./client";
 import {
   type CareerProfileRow,
   type RecommendationSnapshotRow,
+  type UserActivityRow,
   rowToProfile,
   profileToRowPayload,
 } from "./types";
@@ -252,5 +253,137 @@ export async function getRecommendationSnapshots(
     return data || [];
   } catch {
     return [];
+  }
+}
+
+/**
+ * LocalStorage fallback key for activities
+ */
+const ACTIVITIES_STORAGE_KEY = "fp:activities";
+
+export function getLocalActivities(): UserActivityRow[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(ACTIVITIES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalActivity(act: UserActivityRow): void {
+  if (typeof window === "undefined") return;
+  try {
+    const existing = getLocalActivities();
+    const updated = [act, ...existing.filter((e) => e.id !== act.id)].slice(0, 50);
+    localStorage.setItem(ACTIVITIES_STORAGE_KEY, JSON.stringify(updated));
+  } catch (err) {
+    console.warn("[FuturePath Activity] Failed to save local activity:", err);
+  }
+}
+
+/**
+ * Records an activity both locally and to Supabase (if authenticated).
+ */
+export async function recordUserActivity(
+  userId: string | undefined,
+  activity: {
+    type: string;
+    title: string;
+    description: string;
+    metadata?: Record<string, unknown>;
+  },
+): Promise<UserActivityRow> {
+  const newActivity: UserActivityRow = {
+    id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `act-${Date.now()}`,
+    user_id: userId || "local-guest",
+    activity_type: activity.type,
+    title: activity.title,
+    description: activity.description,
+    metadata: activity.metadata || {},
+    created_at: new Date().toISOString(),
+  };
+
+  // Always save to local cache for instant UI feedback
+  saveLocalActivity(newActivity);
+
+  // If user is authenticated and Supabase is configured, persist to database
+  if (userId && isSupabaseConfigured()) {
+    try {
+      const { error } = await supabase.from("user_activities").insert({
+        id: newActivity.id,
+        user_id: userId,
+        activity_type: activity.type,
+        title: activity.title,
+        description: activity.description,
+        metadata: activity.metadata || {},
+      });
+      if (error) {
+        console.warn("[FuturePath Activity] Supabase insert failed:", error);
+      }
+    } catch (err) {
+      console.warn("[FuturePath Activity] Supabase error:", err);
+    }
+  }
+
+  return newActivity;
+}
+
+/**
+ * Fetches activity log for the user, pulling from Supabase with local fallback.
+ */
+export async function getUserActivities(userId?: string): Promise<UserActivityRow[]> {
+  const localList = getLocalActivities();
+
+  if (!userId || !isSupabaseConfigured()) {
+    return localList;
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from("user_activities")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(40);
+
+    if (error || !data) {
+      return localList;
+    }
+
+    // Merge database activities with any local entries not yet synced
+    const dbIds = new Set(data.map((d) => d.id));
+    const combined = [...data, ...localList.filter((l) => !dbIds.has(l.id))];
+    combined.sort(
+      (a, b) =>
+        new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime(),
+    );
+    return combined.slice(0, 40);
+  } catch {
+    return localList;
+  }
+}
+
+/**
+ * Updates user display name and profile attributes in Supabase profiles table.
+ */
+export async function updateUserProfile(
+  userId: string,
+  updates: { display_name?: string; avatar_url?: string },
+): Promise<boolean> {
+  if (!userId || !isSupabaseConfigured()) return false;
+  try {
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", userId);
+    return !error;
+  } catch {
+    return false;
   }
 }

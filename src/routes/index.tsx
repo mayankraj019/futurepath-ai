@@ -13,6 +13,7 @@ import {
   loadOrMigrateUserCareerData,
   saveUserCareerData,
   saveRecommendationSnapshot,
+  recordUserActivity,
 } from "@/lib/supabase/userDataService";
 
 const DEFAULT_MILESTONES: boolean[] = [false, false, false, false, false, false];
@@ -144,13 +145,18 @@ function Index() {
 
   const handleComplete = () => {
     setCompleted(true);
+    const ranked = rankCareers(profile);
     if (user?.id) {
       saveUserCareerData(user.id, profile, milestones, true);
-      const ranked = rankCareers(profile);
       if (ranked && ranked.length > 0) {
         saveRecommendationSnapshot(user.id, ranked[0], ranked);
       }
     }
+    recordUserActivity(user?.id, {
+      type: "ASSESSMENT_COMPLETED",
+      title: "Assessment completed",
+      description: `Career evaluation finalized. Top match: ${ranked?.[0]?.career.name || "Career"} (${ranked?.[0]?.score || 0}% fit)`,
+    });
     setTimeout(() => {
       const el = document.getElementById("results") || resultsRef.current;
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -260,12 +266,18 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
           </button>
 
           {authenticated ? (
-            <div className="flex items-center gap-4 pl-2 border-l border-white/15">
+            <div className="flex items-center gap-3 pl-2 border-l border-white/15">
               <Link
                 to="/app"
                 className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10"
               >
                 Workspace
+              </Link>
+              <Link
+                to="/profile"
+                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10"
+              >
+                Profile
               </Link>
               <button
                 onClick={() => (onSignOut ? onSignOut() : signOut())}
@@ -273,15 +285,22 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
               >
                 Sign out
               </button>
-              <div
-                title={user?.email || ""}
-                className="w-7 h-7 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-semibold text-primary uppercase select-none"
+              <Link
+                to="/profile"
+                title={`Profile: ${user?.email || ""}`}
+                className="w-7 h-7 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-semibold text-primary uppercase select-none hover:scale-105 transition-transform"
               >
                 {displayName[0]}
-              </div>
+              </Link>
             </div>
           ) : (
             <div className="flex items-center gap-4 pl-2 border-l border-white/15">
+              <Link
+                to="/profile"
+                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold text-muted-foreground"
+              >
+                Profile
+              </Link>
               <Link
                 to="/login"
                 className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold"
@@ -352,6 +371,9 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
             <>
               <Link to="/app" className="block w-full text-left py-2 text-primary font-medium">
                 Open Workspace ({displayName})
+              </Link>
+              <Link to="/profile" className="block w-full text-left py-2 text-primary font-medium">
+                My Profile & Activities
               </Link>
               <button
                 onClick={async () => {

@@ -30,6 +30,10 @@ import {
 } from "@/lib/futurepath/serverMarketFn";
 import { Button, Eyebrow, Reveal, Section } from "./primitives";
 import { PrintReport } from "./PrintReport";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/lib/supabase/AuthContext";
+import { recordUserActivity, getUserActivities } from "@/lib/supabase/userDataService";
+import type { UserActivityRow } from "@/lib/supabase/types";
 
 /**
  * Isolated leaf component for animated number count-up.
@@ -1146,8 +1150,25 @@ function Dashboard({
   milestones: boolean[];
   onReset: () => void;
 }) {
+  const { user } = useAuth();
+  const [activities, setActivities] = useState<UserActivityRow[]>([]);
+
+  useEffect(() => {
+    getUserActivities(user?.id).then(setActivities);
+  }, [user?.id]);
+
   const done = useMemo(() => milestones.filter(Boolean).length, [milestones]);
   const runway = top.realWorldPrediction?.estimatedRunwayMonths;
+
+  const handleDownload = () => {
+    recordUserActivity(user?.id, {
+      type: "REPORT_DOWNLOADED",
+      title: "Executive Report Downloaded",
+      description: `Generated 3-page evaluation PDF for ${top.career.name}`,
+    });
+    window.print();
+  };
+
   return (
     <Section id="dashboard">
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -1158,7 +1179,7 @@ function Dashboard({
           </h3>
         </div>
         <div className="flex gap-2 no-print">
-          <Button onClick={() => window.print()}>Download report</Button>
+          <Button onClick={handleDownload}>Download report</Button>
           <Button variant="outline" onClick={onReset}>
             Restart
           </Button>
@@ -1187,15 +1208,48 @@ function Dashboard({
             <li>3 — Ship one tiny public artifact in the next 14 days.</li>
           </ol>
         </div>
-        <div className="surface hairline border rounded-2xl p-6">
-          <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            Recent activity
+        <div className="surface hairline border rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold">
+                Recent activity
+              </span>
+              <span className="text-[10px] text-muted-foreground">
+                {user ? "Cloud Synced ✓" : "Local session"}
+              </span>
+            </div>
+            {activities.length > 0 ? (
+              <ul className="space-y-2.5 text-xs text-foreground/85">
+                {activities.slice(0, 3).map((act) => (
+                  <li key={act.id} className="flex items-start gap-2">
+                    <span className="text-accent mt-0.5">•</span>
+                    <div>
+                      <div className="font-medium text-foreground">{act.title}</div>
+                      {act.description && (
+                        <div className="text-[11px] text-muted-foreground line-clamp-1">
+                          {act.description}
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="space-y-2.5 text-xs text-foreground/85">
+                <li>• Assessment completed</li>
+                <li>• Personalized career roadmap generated for {top.career.name}</li>
+                <li>• Profile saved {user ? "to Supabase cloud" : "locally in browser"}</li>
+              </ul>
+            )}
           </div>
-          <ul className="mt-4 space-y-3 text-sm text-foreground/85">
-            <li>Assessment completed</li>
-            <li>Personalized career roadmap generated</li>
-            <li>Profile saved locally</li>
-          </ul>
+          <div className="mt-5 pt-3 border-t border-white/10">
+            <Link
+              to="/profile"
+              className="text-xs text-accent hover:underline flex items-center gap-1 font-medium"
+            >
+              View complete profile & activity log →
+            </Link>
+          </div>
         </div>
       </div>
     </Section>

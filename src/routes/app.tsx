@@ -5,6 +5,7 @@ import {
   loadOrMigrateUserCareerData,
   saveUserCareerData,
   saveRecommendationSnapshot,
+  recordUserActivity,
 } from "@/lib/supabase/userDataService";
 import { useLocalStorage, clearAllLocalCareerData } from "@/lib/futurepath/storage";
 import { EMPTY_PROFILE, rankCareers, type Profile } from "@/lib/futurepath/data";
@@ -107,8 +108,14 @@ function AuthenticatedApp() {
     (newMilestones: boolean[]) => {
       setLocalMilestones(newMilestones);
       debouncedSave(localProfile, newMilestones, localCompleted);
+      const count = newMilestones.filter(Boolean).length;
+      recordUserActivity(user?.id, {
+        type: "MILESTONE_UPDATED",
+        title: `Roadmap milestones updated (${count} of 6)`,
+        description: "Milestone execution progress saved to cloud.",
+      });
     },
-    [debouncedSave, localProfile, localCompleted, setLocalMilestones],
+    [debouncedSave, localProfile, localCompleted, setLocalMilestones, user?.id],
   );
 
   const handleComplete = useCallback(() => {
@@ -122,6 +129,11 @@ function AuthenticatedApp() {
       if (ranked && ranked.length > 0) {
         saveRecommendationSnapshot(user.id, ranked[0], ranked);
       }
+      recordUserActivity(user.id, {
+        type: "ASSESSMENT_COMPLETED",
+        title: "Assessment completed",
+        description: `Career evaluation finalized. Top match: ${ranked?.[0]?.career.name || "Career"} (${ranked?.[0]?.score || 0}% fit)`,
+      });
     }
 
     setTimeout(() => {
@@ -210,15 +222,26 @@ function AuthenticatedApp() {
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 text-sm">
+            <Link
+              to="/profile"
+              className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:text-foreground text-muted-foreground transition"
+            >
+              Profile & History
+            </Link>
+
             {/* User Profile Pill - Stable position and shrink-resistant */}
-            <div className="flex items-center gap-2 shrink-0 select-none">
+            <Link
+              to="/profile"
+              title="Go to Profile & Activities"
+              className="flex items-center gap-2 shrink-0 select-none hover:opacity-80 transition cursor-pointer"
+            >
               <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-foreground uppercase shrink-0">
                 {displayName[0]}
               </div>
               <span className="hidden md:inline text-xs text-muted-foreground font-medium truncate max-w-[180px]">
                 {displayName}
               </span>
-            </div>
+            </Link>
 
             <Button
               variant="outline"

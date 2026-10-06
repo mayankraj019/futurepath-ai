@@ -38,6 +38,16 @@ export type RecommendationSnapshotRow = {
   created_at?: string;
 };
 
+export type UserActivityRow = {
+  id: string;
+  user_id: string;
+  activity_type: string;
+  title: string;
+  description: string;
+  metadata?: Record<string, unknown>;
+  created_at?: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -57,6 +67,12 @@ export type Database = {
         Row: RecommendationSnapshotRow;
         Insert: Omit<RecommendationSnapshotRow, "id" | "created_at"> & { id?: string };
         Update: Partial<RecommendationSnapshotRow>;
+        Relationships: [];
+      };
+      user_activities: {
+        Row: UserActivityRow;
+        Insert: Omit<UserActivityRow, "id" | "created_at"> & { id?: string };
+        Update: Partial<UserActivityRow>;
         Relationships: [];
       };
     };
