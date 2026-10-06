@@ -159,15 +159,32 @@ export function useLocalStorage<T>(
     setHydrated(true);
   }, [key]);
 
-  // 2. Safe synchronous write with storage quota error handling
+  // 2. High-performance debounced write with beforeunload flush (prevents main thread jank)
   useEffect(() => {
     if (!hydrated || typeof window === "undefined") return;
 
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (err) {
-      console.warn(`[FuturePath Storage] Failed to write key "${key}" to localStorage:`, err);
-    }
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        console.warn(`[FuturePath Storage] Failed to write key "${key}" to localStorage:`, err);
+      }
+    }, 150);
+
+    const handleBeforeUnload = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // ignore
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
   }, [key, value, hydrated]);
 
   // 3. Cross-tab synchronization listener

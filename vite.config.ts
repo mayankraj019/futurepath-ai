@@ -55,8 +55,8 @@ export default defineConfig({
     port: 8080,
     watch: {
       awaitWriteFinish: {
-        stabilityThreshold: 1000,
-        pollInterval: 100,
+        stabilityThreshold: 100,
+        pollInterval: 50,
       },
     },
   },

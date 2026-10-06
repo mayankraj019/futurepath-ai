@@ -53,6 +53,10 @@ function AnimatedNumber({ value, duration = 1200 }: { value: number; duration?: 
   return <span>{val}</span>;
 }
 
+// Client-side in-memory caches to guarantee 0ms transitions on repeat explorations
+const clientDynamicRecsCache = new Map<string, DynamicRecommendation[]>();
+const clientMarketIntelCache = new Map<string, DynamicMarketIntelligence>();
+
 export function Results({
   profile,
   milestones,
@@ -86,11 +90,20 @@ export function Results({
     profile.location && profile.location !== "Global / Remote" ? profile.location : "India",
   );
 
-  // Dynamic recommendations fetched via Gemini API
-  const [dynamicRecs, setDynamicRecs] = useState<DynamicRecommendation[] | null>(null);
+  const clientRecsKey = `${selectedLocation.toLowerCase()}:${profile.education || "std"}:${profile.stream || "std"}:${(profile.interests || []).join(",")}:${(profile.goals || []).join(",")}`;
+
+  // Dynamic recommendations fetched via Gemini API (cached for 0ms transitions)
+  const [dynamicRecs, setDynamicRecs] = useState<DynamicRecommendation[] | null>(() => {
+    return clientDynamicRecsCache.get(clientRecsKey) || null;
+  });
 
   // Fetch dynamic recommendations via Gemini API on profile/location changes
   useEffect(() => {
+    if (clientDynamicRecsCache.has(clientRecsKey)) {
+      setDynamicRecs(clientDynamicRecsCache.get(clientRecsKey)!);
+      return;
+    }
+
     let mounted = true;
     getDynamicRecommendations({
       data: {
@@ -100,6 +113,7 @@ export function Results({
     })
       .then((res) => {
         if (!mounted || !res || res.length === 0) return;
+        clientDynamicRecsCache.set(clientRecsKey, res);
         setDynamicRecs(res);
       })
       .catch((err) => {
@@ -109,7 +123,7 @@ export function Results({
     return () => {
       mounted = false;
     };
-  }, [profile, selectedLocation]);
+  }, [clientRecsKey, selectedLocation, profile]);
 
   // Step 3: Readiness score directly from top match
   const readiness = top?.readiness ?? 50;
@@ -126,7 +140,12 @@ export function Results({
     return getPersonalizedLearningRecommendations(profile, top.career, top);
   }, [profile, top]);
 
+  const clientMarketKey = `${top?.career.id || "std"}:${selectedLocation.toLowerCase()}:${profile.education || "std"}:${profile.stream || "std"}`;
+
   const [dynamicMarket, setDynamicMarket] = useState<DynamicMarketIntelligence | null>(() => {
+    if (clientMarketIntelCache.has(clientMarketKey)) {
+      return clientMarketIntelCache.get(clientMarketKey)!;
+    }
     const loc =
       profile.location && profile.location !== "Global / Remote" ? profile.location : "India";
     return top ? generateLocalMarketIntelligence(top.career, loc, profile) : null;
@@ -143,7 +162,10 @@ export function Results({
   // Synchronously convert currency and intelligence with 0ms lag upon location selection
   const handleLocationChange = (loc: string) => {
     setSelectedLocation(loc);
-    if (top) {
+    const newKey = `${top?.career.id || "std"}:${loc.toLowerCase()}:${profile.education || "std"}:${profile.stream || "std"}`;
+    if (clientMarketIntelCache.has(newKey)) {
+      setDynamicMarket(clientMarketIntelCache.get(newKey)!);
+    } else if (top) {
       const instantIntel = generateLocalMarketIntelligence(top.career, loc, {
         ...profile,
         location: loc,
@@ -154,7 +176,10 @@ export function Results({
 
   // Keep dynamic market intelligence aligned when user switches active career or location
   useEffect(() => {
-    if (top) {
+    if (!top) return;
+    if (clientMarketIntelCache.has(clientMarketKey)) {
+      setDynamicMarket(clientMarketIntelCache.get(clientMarketKey)!);
+    } else {
       setDynamicMarket(
         generateLocalMarketIntelligence(top.career, selectedLocation, {
           ...profile,
@@ -162,7 +187,7 @@ export function Results({
         }),
       );
     }
-  }, [top, selectedLocation, profile]);
+  }, [top, selectedLocation, clientMarketKey, profile]);
 
   // Real-world career prediction dynamically calibrated to selectedLocation
   const prediction = useMemo(() => {
@@ -170,9 +195,14 @@ export function Results({
     return evaluateRealWorldPrediction({ ...profile, location: selectedLocation }, top.career);
   }, [profile, selectedLocation, top]);
 
-  // Fetch live market intelligence via TanStack Start Server Function
+  // Fetch live market intelligence via TanStack Start Server Function (cached for 0ms transitions)
   useEffect(() => {
     if (!top) return;
+    if (clientMarketIntelCache.has(clientMarketKey)) {
+      setDynamicMarket(clientMarketIntelCache.get(clientMarketKey)!);
+      return;
+    }
+
     let mounted = true;
     setLoadingMarket(true);
 
@@ -184,7 +214,8 @@ export function Results({
       },
     })
       .then((res) => {
-        if (!mounted) return;
+        if (!mounted || !res) return;
+        clientMarketIntelCache.set(clientMarketKey, res);
         setDynamicMarket(res);
       })
       .catch((err) => {
@@ -197,7 +228,7 @@ export function Results({
     return () => {
       mounted = false;
     };
-  }, [top, selectedLocation, profile]);
+  }, [top, selectedLocation, clientMarketKey, profile]);
 
   // Step 7: Memoized chart salary data calibrated for selected geography
   const chartData = useMemo(() => {

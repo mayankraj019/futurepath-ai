@@ -1,182 +1,102 @@
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 
 export function CosmicBackground() {
-  // Page scroll → smooth parallax for the top-right light system
+  // Page scroll → direct lightweight parallax without lagging spring physics
   const { scrollYProgress } = useScroll();
-  const smooth = useSpring(scrollYProgress, { stiffness: 60, damping: 20, mass: 0.4 });
 
-  // Different depths move at different speeds → real parallax
-  const coreY = useTransform(smooth, [0, 1], [0, 220]);
-  const coreX = useTransform(smooth, [0, 1], [0, -60]);
-  const coreScale = useTransform(smooth, [0, 1], [1, 0.78]);
-  const coreOpacity = useTransform(smooth, [0, 0.6, 1], [1, 0.7, 0.45]);
-
-  const nucleusY = useTransform(smooth, [0, 1], [0, 320]);
-  const nucleusX = useTransform(smooth, [0, 1], [0, -90]);
-  const nucleusOpacity = useTransform(smooth, [0, 0.5, 1], [1, 0.55, 0.2]);
-
-  const shaftY = useTransform(smooth, [0, 1], [0, 140]);
-  const shaftOpacity = useTransform(smooth, [0, 0.7, 1], [1, 0.5, 0.15]);
-
-  const flareY = useTransform(smooth, [0, 1], [0, 80]);
-
-  const poolY = useTransform(smooth, [0, 1], [0, -90]);
-  const poolOpacity = useTransform(smooth, [0, 0.5, 1], [0.6, 1, 0.7]);
-
-  const dustY = useTransform(smooth, [0, 1], [0, 40]);
+  // Subtle depth transforms (hardware-accelerated translate3d)
+  const coreY = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const nucleusY = useTransform(scrollYProgress, [0, 1], [0, 220]);
+  const poolY = useTransform(scrollYProgress, [0, 1], [0, -60]);
 
   return (
-    <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none">
-      {/* Deep space base — deeper for stronger contrast */}
+    <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none contain-strict">
+      {/* Deep space base — rich dark contrast */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(5,8,18,1)_0%,_rgba(1,2,6,1)_100%)]" />
 
-      {/* === TOP-RIGHT LIGHT SOURCE — softened === */}
+      {/* === TOP-RIGHT LIGHT SOURCE — GPU-accelerated naturally diffused glow === */}
 
-      {/* L1: Far atmospheric bloom */}
+      {/* L1: Far atmospheric bloom (diffused radial gradient with 0ms blur overhead) */}
       <motion.div
-        className="absolute -top-[35%] -right-[25%] w-[90vw] h-[90vw] rounded-full"
+        className="absolute -top-[35%] -right-[25%] w-[85vw] h-[85vw] rounded-full"
         style={{
-          x: coreX,
           y: coreY,
-          scale: coreScale,
-          opacity: coreOpacity,
           background:
-            "radial-gradient(circle at 55% 45%, rgba(180,200,255,0.20) 0%, rgba(140,120,250,0.12) 22%, rgba(90,80,220,0.06) 45%, transparent 72%)",
-
-          filter: "blur(100px)",
-          willChange: "transform, opacity",
+            "radial-gradient(circle at 55% 45%, rgba(180,200,255,0.18) 0%, rgba(140,120,250,0.10) 25%, rgba(90,80,220,0.04) 50%, transparent 72%)",
+          transform: "translate3d(0,0,0)",
+          willChange: "transform",
         }}
       />
 
-      {/* L2: Mid corona */}
+      {/* L2: Mid corona glow */}
       <motion.div
-        className="absolute -top-[18%] -right-[10%] w-[50vw] h-[50vw] rounded-full"
+        className="absolute -top-[18%] -right-[10%] w-[48vw] h-[48vw] rounded-full"
         style={{
-          x: coreX,
           y: coreY,
-          scale: coreScale,
-          opacity: coreOpacity,
           background:
-            "radial-gradient(circle at 60% 40%, rgba(210,220,255,0.38) 0%, rgba(160,140,250,0.22) 18%, rgba(105,90,220,0.10) 40%, transparent 72%)",
-
-          filter: "blur(60px)",
-          willChange: "transform, opacity",
+            "radial-gradient(circle at 60% 40%, rgba(210,220,255,0.28) 0%, rgba(160,140,250,0.15) 24%, rgba(105,90,220,0.05) 50%, transparent 75%)",
+          transform: "translate3d(0,0,0)",
+          willChange: "transform",
         }}
-        animate={{ scale: [1, 1.04, 1] }}
-        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* L3: Soft nucleus (no more white-hot center) */}
+      {/* L3: Soft radiant nucleus */}
       <motion.div
-        className="absolute -top-[7%] -right-[2%] w-[20vw] h-[20vw] rounded-full"
+        className="absolute -top-[7%] -right-[2%] w-[22vw] h-[22vw] rounded-full"
         style={{
-          x: nucleusX,
           y: nucleusY,
-          opacity: nucleusOpacity,
           background:
-            "radial-gradient(circle at 50% 50%, rgba(230,235,255,0.55) 0%, rgba(200,190,255,0.34) 22%, rgba(160,140,245,0.16) 48%, transparent 75%)",
-
-          filter: "blur(30px)",
-          mixBlendMode: "screen",
-          willChange: "transform, opacity",
+            "radial-gradient(circle at 50% 50%, rgba(230,235,255,0.40) 0%, rgba(200,190,255,0.22) 28%, rgba(160,140,245,0.08) 55%, transparent 78%)",
+          transform: "translate3d(0,0,0)",
+          willChange: "transform",
         }}
-        animate={{ scale: [1, 1.06, 1] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       />
 
       {/* L4: Subtle core glint */}
-      <motion.div
+      <div
         className="absolute top-[2%] right-[3%] w-[6vw] h-[6vw] rounded-full"
         style={{
-          x: nucleusX,
-          y: nucleusY,
-          opacity: nucleusOpacity,
           background:
-            "radial-gradient(circle, rgba(240,240,255,0.7) 0%, rgba(210,210,255,0.25) 40%, transparent 75%)",
-
-          filter: "blur(10px)",
-          mixBlendMode: "screen",
+            "radial-gradient(circle, rgba(240,240,255,0.55) 0%, rgba(210,210,255,0.18) 45%, transparent 80%)",
         }}
-        animate={{ opacity: [0.5, 0.7, 0.5] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* L5: Diagonal god-ray shaft */}
-      <motion.div
-        className="absolute -top-[10%] right-0 w-[110vw] h-[130vh] origin-top-right"
+      {/* L5: Diagonal god-ray shaft — static linear gradient */}
+      <div
+        className="absolute -top-[10%] right-0 w-[100vw] h-[120vh] origin-top-right pointer-events-none"
         style={{
-          y: shaftY,
-          opacity: shaftOpacity,
-          transform: "rotate(28deg) translateX(20%)",
+          transform: "rotate(28deg) translateX(20%) translate3d(0,0,0)",
           background:
-            "linear-gradient(180deg, rgba(200,220,255,0.18) 0%, rgba(160,180,255,0.08) 30%, transparent 65%)",
-
-          filter: "blur(44px)",
-          maskImage: "linear-gradient(180deg, black 0%, rgba(0,0,0,0.55) 40%, transparent 80%)",
-          mixBlendMode: "screen",
-          willChange: "transform, opacity",
+            "linear-gradient(180deg, rgba(200,220,255,0.12) 0%, rgba(160,180,255,0.04) 35%, transparent 70%)",
+          maskImage: "linear-gradient(180deg, black 0%, rgba(0,0,0,0.4) 40%, transparent 80%)",
         }}
       />
 
-      {/* L6: Lens flare streak */}
-      <motion.div
-        className="absolute top-[6%] right-[-10%] w-[80vw] h-[2px] rotate-[-20deg]"
-        style={{
-          y: flareY,
-          background:
-            "linear-gradient(90deg, transparent 0%, rgba(210,225,255,0.22) 50%, transparent 100%)",
-          filter: "blur(2px)",
-          mixBlendMode: "screen",
-        }}
-      />
-
-      {/* Flare specks along the shaft */}
-      <motion.div
-        className="absolute top-[18%] right-[22%] w-[8px] h-[8px] rounded-full bg-white/40"
-        style={{ filter: "blur(4px)", y: flareY, mixBlendMode: "screen" }}
-        animate={{ opacity: [0.2, 0.5, 0.2] }}
-        transition={{ duration: 4, repeat: Infinity }}
-      />
-      <motion.div
-        className="absolute top-[34%] right-[34%] w-[5px] h-[5px] rounded-full bg-violet-300/40"
-        style={{ filter: "blur(3px)", y: flareY, mixBlendMode: "screen" }}
-        animate={{ opacity: [0.15, 0.4, 0.15] }}
-        transition={{ duration: 5, repeat: Infinity, delay: 1 }}
-      />
-
-      {/* Top-left cool counter-glow for balance */}
-      <motion.div
-        className="absolute -top-[20%] -left-[15%] w-[60vw] h-[60vw] rounded-full"
+      {/* Top-left cool counter-glow for aesthetic balance */}
+      <div
+        className="absolute -top-[20%] -left-[15%] w-[55vw] h-[55vw] rounded-full pointer-events-none"
         style={{
           background:
-            "radial-gradient(circle, rgba(80,120,220,0.10) 0%, rgba(60,90,180,0.04) 40%, transparent 70%)",
-          filter: "blur(70px)",
+            "radial-gradient(circle, rgba(80,120,220,0.08) 0%, rgba(60,90,180,0.03) 45%, transparent 72%)",
         }}
-        animate={{ x: [0, 30, 0], y: [0, 20, 0] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* Bottom reflection pool — picks up top-right light, parallax opposite direction */}
+      {/* Bottom reflection pool — subtle ambient depth */}
       <motion.div
-        className="absolute -bottom-[30%] left-[10%] w-[90vw] h-[50vw] rounded-full"
+        className="absolute -bottom-[30%] left-[10%] w-[85vw] h-[45vw] rounded-full pointer-events-none"
         style={{
           y: poolY,
-          opacity: poolOpacity,
           background:
-            "radial-gradient(ellipse at 72% 50%, rgba(170,160,250,0.16) 0%, rgba(100,120,220,0.06) 45%, transparent 75%)",
-
-          filter: "blur(80px)",
-          willChange: "transform, opacity",
+            "radial-gradient(ellipse at 72% 50%, rgba(170,160,250,0.12) 0%, rgba(100,120,220,0.04) 45%, transparent 75%)",
+          transform: "translate3d(0,0,0)",
+          willChange: "transform",
         }}
-        animate={{ scale: [1, 1.05, 1] }}
-        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* Star dust (slow parallax) */}
-      <motion.div
-        className="absolute inset-0 opacity-[0.04]"
+      {/* Star dust (subtle texture pattern) */}
+      <div
+        className="absolute inset-0 opacity-[0.035] pointer-events-none"
         style={{
-          y: dustY,
           backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1px)",
           backgroundSize: "120px 120px",
         }}
@@ -184,9 +104,9 @@ export function CosmicBackground() {
 
       {/* Vignette */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.55) 100%)",
+          background: "radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.55) 100%)",
         }}
       />
     </div>

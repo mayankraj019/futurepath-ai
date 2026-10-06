@@ -466,24 +466,14 @@ Provide accurate, grounded 2026 labor market intelligence in structured JSON for
       },
     };
 
-    // Use fast & reliable gemini-3.6-flash with 30s timeout
+    // Use ultra-fast gemini-3.5-flash-lite with strict 8s timeout for low latency
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-    let response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
-        signal: controller.signal,
-      },
-    );
-
-    // If gemini-3.6-flash is not available, try gemini-flash-latest
-    if (!response.ok && response.status === 404) {
+    let response: Response;
+    try {
       response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -491,6 +481,22 @@ Provide accurate, grounded 2026 labor market intelligence in structured JSON for
           signal: controller.signal,
         },
       );
+
+      // If gemini-3.5-flash-lite is not available or rejected, fallback to gemini-3.6-flash
+      if (!response.ok && (response.status === 404 || response.status === 400)) {
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody),
+            signal: controller.signal,
+          },
+        );
+      }
+    } catch {
+      clearTimeout(timeoutId);
+      return generateLocalMarketIntelligence(career, targetLocation, profile);
     }
 
     clearTimeout(timeoutId);
@@ -498,7 +504,7 @@ Provide accurate, grounded 2026 labor market intelligence in structured JSON for
     if (!response.ok) {
       const errText = await response.text().catch(() => "");
       console.warn(
-        `[FuturePath Gemini] API returned status ${response.status}: ${errText}. Using fallback.`,
+        `[FuturePath Gemini] API returned status ${response.status}: ${errText}. Using instant calibrated fallback.`,
       );
       return generateLocalMarketIntelligence(career, targetLocation, profile);
     }
@@ -692,21 +698,12 @@ For each career, provide:
     };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000);
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-    let response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
-        signal: controller.signal,
-      },
-    );
-
-    if (!response.ok && response.status === 404) {
+    let response: Response;
+    try {
       response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -714,6 +711,21 @@ For each career, provide:
           signal: controller.signal,
         },
       );
+
+      if (!response.ok && (response.status === 404 || response.status === 400)) {
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody),
+            signal: controller.signal,
+          },
+        );
+      }
+    } catch {
+      clearTimeout(timeoutId);
+      return getFallback();
     }
 
     clearTimeout(timeoutId);

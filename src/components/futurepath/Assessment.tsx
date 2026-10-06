@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef, memo } from "react";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import {
@@ -45,6 +45,30 @@ export function Assessment({
   const [showLoginModal, setShowLoginModal] = useState(false);
   const completeness = profileCompleteness(profile);
 
+  // Local state for Name field to ensure 60fps instant typing without root re-renders
+  const [nameInput, setNameInput] = useState(profile.name);
+  const nameTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setNameInput(profile.name);
+  }, [profile.name]);
+
+  const handleNameChange = (val: string) => {
+    setNameInput(val);
+    setAttempted(false);
+    if (nameTimerRef.current) clearTimeout(nameTimerRef.current);
+    nameTimerRef.current = setTimeout(() => {
+      updateProfile({ name: val });
+    }, 120);
+  };
+
+  const handleNameBlur = () => {
+    if (nameTimerRef.current) clearTimeout(nameTimerRef.current);
+    if (nameInput !== profile.name) {
+      updateProfile({ name: nameInput });
+    }
+  };
+
   const toggle = useCallback(
     (key: "interests" | "traits" | "goals", value: string) => {
       if (!authenticated) {
@@ -76,7 +100,7 @@ export function Assessment({
   const canProceed = (() => {
     switch (step) {
       case 0:
-        return Boolean(profile.name && profile.ageRange && profile.education);
+        return Boolean((nameInput.trim() || profile.name.trim()) && profile.ageRange && profile.education);
       case 1:
         return Boolean(profile.stream);
       case 2:
@@ -96,7 +120,7 @@ export function Assessment({
     switch (step) {
       case 0: {
         const missing = [];
-        if (!profile.name.trim()) missing.push("name");
+        if (!nameInput.trim() && !profile.name.trim()) missing.push("name");
         if (!profile.ageRange) missing.push("age range");
         if (!profile.education) missing.push("education level");
         return missing.length ? `Please enter your ${missing.join(", ")}` : "";
@@ -123,6 +147,10 @@ export function Assessment({
       setShowLoginModal(true);
       return;
     }
+    // Flush buffered name input if needed
+    if (nameInput.trim() !== profile.name.trim()) {
+      updateProfile({ name: nameInput.trim() });
+    }
     if (!canProceed) {
       setAttempted(true);
       return;
@@ -133,7 +161,7 @@ export function Assessment({
     } else {
       onComplete();
     }
-  }, [authenticated, canProceed, step, onComplete]);
+  }, [authenticated, nameInput, profile.name, updateProfile, canProceed, step, onComplete]);
 
   // Typeform & Linear-grade Keyboard Navigation
   useEffect(() => {
@@ -227,7 +255,7 @@ export function Assessment({
                     <div className="grid md:grid-cols-2 gap-6 max-w-2xl">
                       <Field label="Your name">
                         <input
-                          value={profile.name}
+                          value={nameInput}
                           onFocus={(e) => {
                             if (!authenticated) {
                               e.preventDefault();
@@ -240,8 +268,9 @@ export function Assessment({
                               setShowLoginModal(true);
                               return;
                             }
-                            updateProfile({ name: e.target.value });
+                            handleNameChange(e.target.value);
                           }}
+                          onBlur={handleNameBlur}
                           placeholder="Alex Morgan"
                           className="input"
                         />
@@ -543,7 +572,13 @@ function ChipGroup({
   );
 }
 
-function LiveProfile({ profile, completeness }: { profile: Profile; completeness: number }) {
+const LiveProfile = memo(function LiveProfile({
+  profile,
+  completeness,
+}: {
+  profile: Profile;
+  completeness: number;
+}) {
   return (
     <aside className="sticky top-8 self-start surface-2 hairline border rounded-2xl p-6 interactive-card hover:border-accent/40 backdrop-blur-xl cursor-default">
       <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Live profile</div>
@@ -573,7 +608,7 @@ function LiveProfile({ profile, completeness }: { profile: Profile; completeness
       )}
     </aside>
   );
-}
+});
 
 function Stat({ label, count, sample }: { label: string; count: number; sample: string[] }) {
   return (
