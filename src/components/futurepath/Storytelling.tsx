@@ -48,7 +48,7 @@ export function Storytelling() {
           </h2>
         </Reveal>
         <Reveal delay={0.1}>
-          <p className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed hover:text-foreground/90 transition-colors duration-300 cursor-default">
+          <p className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed hover:text-foreground transition-colors duration-300 cursor-default">
             When planning for the future, ambitious individuals consistently face four critical
             uncertainties:
           </p>
@@ -73,7 +73,7 @@ export function Storytelling() {
                   {c.question}
                 </h3>
               </div>
-              <p className="mt-5 pt-4 border-t hairline text-sm text-muted-foreground leading-relaxed group-hover:text-foreground/90 transition-colors duration-300">
+              <p className="mt-5 pt-4 border-t hairline text-sm text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors duration-300">
                 {c.detail}
               </p>
             </div>

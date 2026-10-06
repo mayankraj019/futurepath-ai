@@ -170,7 +170,7 @@ function AuthenticatedApp() {
     return (
       <div className="min-h-[100svh] flex flex-col items-center justify-center p-4">
         <div className="surface hairline border border-white/15 rounded-2xl p-8 max-w-md w-full text-center space-y-6 shadow-2xl shadow-black/60">
-          <div className="w-14 h-14 mx-auto rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(138,180,255,0.25)]">
+          <div className="w-14 h-14 mx-auto rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-2xl shadow-[0_0_14px_rgba(138,180,255,0.12)]">
             🔒
           </div>
           <div>
@@ -218,7 +218,7 @@ function AuthenticatedApp() {
             >
               <Logo size={28} withWordmark />
             </Link>
-            <span className="hidden sm:inline text-xs uppercase tracking-widest text-muted-foreground/70 border-l border-white/15 pl-4">
+            <span className="hidden sm:inline text-xs uppercase tracking-widest text-muted-foreground border-l border-white/15 pl-4">
               Workspace
             </span>
           </div>

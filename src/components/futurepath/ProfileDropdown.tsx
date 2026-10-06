@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
+import { UserRound, BriefcaseBusiness, LogOut, ChevronDown } from "lucide-react";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import { useLocalStorage } from "@/lib/futurepath/storage";
 import { EMPTY_PROFILE, type Profile } from "@/lib/futurepath/data";
@@ -81,23 +82,24 @@ export function ProfileDropdown({ onSignOut, className = "" }: ProfileDropdownPr
           ) : authenticated ? (
             <span>{displayName[0]?.toUpperCase() || "U"}</span>
           ) : (
-            <span className="text-[11px] opacity-75">👤</span>
+            <UserRound size={13} strokeWidth={1.8} aria-hidden="true" className="text-muted-foreground" />
           )}
         </div>
 
         {/* User name display (hidden on small screens) */}
-        <span className="hidden md:inline text-xs font-semibold text-slate-200 group-hover:text-white transition-colors max-w-[120px] truncate">
+        <span className="hidden md:inline text-xs font-semibold text-foreground group-hover:text-white transition-colors max-w-[120px] truncate">
           {displayName}
         </span>
 
         {/* Chevron Icon */}
-        <motion.span
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-          className="text-[10px] text-slate-400 group-hover:text-slate-200 pl-0.5"
-        >
-          ▼
-        </motion.span>
+        <ChevronDown
+          size={13}
+          strokeWidth={2}
+          aria-hidden="true"
+          className={`text-muted-foreground group-hover:text-foreground transition-transform duration-200 ${
+            isOpen ? "rotate-180" : ""
+          }`}
+        />
       </button>
 
       {/* Dropdown Menu Panel */}
@@ -108,10 +110,10 @@ export function ProfileDropdown({ onSignOut, className = "" }: ProfileDropdownPr
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 6 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-[#0d111a]/95 backdrop-blur-2xl border border-white/15 p-2 shadow-2xl shadow-black/80 z-50 overflow-hidden ring-1 ring-white/10"
+            className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-[#0c101a]/95 backdrop-blur-2xl border border-white/[0.08] p-1.5 shadow-2xl shadow-black/80 z-50 overflow-hidden ring-1 ring-white/[0.05]"
           >
             {/* Header / Identity Pill */}
-            <div className="p-3 bg-white/[0.03] rounded-xl border border-white/[0.05] mb-1.5 flex items-center gap-3">
+            <div className="p-2.5 bg-white/[0.03] rounded-xl border border-white/[0.06] mb-1.5 flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 border border-white/20 flex items-center justify-center text-sm font-extrabold text-white shrink-0 overflow-hidden shadow-md">
                 {avatarUrl ? (
                   <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
@@ -120,8 +122,8 @@ export function ProfileDropdown({ onSignOut, className = "" }: ProfileDropdownPr
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-white truncate">{displayName}</div>
-                <div className="text-[11px] font-mono text-slate-400 truncate mt-0.5">{userEmail}</div>
+                <div className="text-xs font-bold text-foreground truncate">{displayName}</div>
+                <div className="text-[11px] font-mono text-muted-foreground truncate mt-0.5">{userEmail}</div>
               </div>
             </div>
 
@@ -130,38 +132,61 @@ export function ProfileDropdown({ onSignOut, className = "" }: ProfileDropdownPr
               <Link
                 to="/profile"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
+                className="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors duration-150 focus:outline-none focus:bg-white/[0.08]"
               >
-                <span className="text-sm">👤</span>
-                <div>
-                  <span className="font-semibold block">Candidate Profile</span>
-                  <span className="text-[10px] text-slate-400 block -mt-0.5">Credentials & activity history</span>
+                <UserRound
+                  size={18}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                  className="shrink-0 text-muted-foreground group-hover:text-foreground transition-colors duration-150"
+                />
+                <div className="min-w-0 flex-1">
+                  <span className="font-semibold block text-foreground group-hover:text-white transition-colors duration-150 leading-tight">
+                    Candidate Profile
+                  </span>
+                  <span className="text-[10px] text-muted-foreground group-hover:text-foreground transition-colors duration-150 block mt-0.5 truncate leading-tight">
+                    Credentials & activity history
+                  </span>
                 </div>
               </Link>
 
               <Link
                 to="/app"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
+                className="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors duration-150 focus:outline-none focus:bg-white/[0.08]"
               >
-                <span className="text-sm">💼</span>
-                <div>
-                  <span className="font-semibold block">Workspace</span>
-                  <span className="text-[10px] text-slate-400 block -mt-0.5">Assessment & career roadmap</span>
+                <BriefcaseBusiness
+                  size={18}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                  className="shrink-0 text-muted-foreground group-hover:text-foreground transition-colors duration-150"
+                />
+                <div className="min-w-0 flex-1">
+                  <span className="font-semibold block text-foreground group-hover:text-white transition-colors duration-150 leading-tight">
+                    Workspace
+                  </span>
+                  <span className="text-[10px] text-muted-foreground group-hover:text-foreground transition-colors duration-150 block mt-0.5 truncate leading-tight">
+                    Assessment & career roadmap
+                  </span>
                 </div>
               </Link>
             </div>
 
-            <div className="my-1.5 h-px bg-white/10" />
+            <div className="my-1.5 h-px bg-white/[0.08]" />
 
             {/* Auth Action Section */}
             {authenticated ? (
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer text-left"
+                className="group w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors duration-150 cursor-pointer text-left focus:outline-none focus:bg-rose-500/10"
               >
-                <span className="text-sm">🚪</span>
+                <LogOut
+                  size={18}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                  className="shrink-0 text-rose-400 group-hover:text-rose-300 transition-colors duration-150"
+                />
                 <span>Sign out</span>
               </button>
             ) : (
@@ -176,7 +201,7 @@ export function ProfileDropdown({ onSignOut, className = "" }: ProfileDropdownPr
                 <Link
                   to="/login"
                   onClick={() => setIsOpen(false)}
-                  className="block w-full py-1.5 text-center text-xs text-slate-300 hover:text-white transition font-medium"
+                  className="block w-full py-1.5 text-center text-xs text-muted-foreground hover:text-foreground transition font-medium"
                 >
                   Already have an account? <span className="underline font-semibold">Sign In</span>
                 </Link>

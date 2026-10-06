@@ -149,7 +149,7 @@ function SignupPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/30 transition"
+                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/30 transition"
                   />
                 </div>
 
@@ -167,7 +167,7 @@ function SignupPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 6 characters"
-                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/30 transition"
+                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/30 transition"
                   />
                 </div>
 
@@ -185,7 +185,7 @@ function SignupPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
-                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/30 transition"
+                    className="w-full bg-white/[0.04] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-tertiary focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/30 transition"
                   />
                 </div>
 

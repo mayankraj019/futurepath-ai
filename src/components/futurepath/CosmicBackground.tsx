@@ -22,7 +22,7 @@ export function CosmicBackground() {
         style={{
           y: coreY,
           background:
-            "radial-gradient(circle at 55% 45%, rgba(180,200,255,0.18) 0%, rgba(140,120,250,0.10) 25%, rgba(90,80,220,0.04) 50%, transparent 72%)",
+            "radial-gradient(circle at 55% 45%, rgba(180,200,255,0.12) 0%, rgba(140,120,250,0.07) 25%, rgba(90,80,220,0.025) 50%, transparent 72%)",
           transform: "translate3d(0,0,0)",
           willChange: "transform",
         }}
@@ -34,7 +34,7 @@ export function CosmicBackground() {
         style={{
           y: coreY,
           background:
-            "radial-gradient(circle at 60% 40%, rgba(210,220,255,0.28) 0%, rgba(160,140,250,0.15) 24%, rgba(105,90,220,0.05) 50%, transparent 75%)",
+            "radial-gradient(circle at 60% 40%, rgba(210,220,255,0.19) 0%, rgba(160,140,250,0.10) 24%, rgba(105,90,220,0.035) 50%, transparent 75%)",
           transform: "translate3d(0,0,0)",
           willChange: "transform",
         }}
@@ -46,7 +46,7 @@ export function CosmicBackground() {
         style={{
           y: nucleusY,
           background:
-            "radial-gradient(circle at 50% 50%, rgba(230,235,255,0.40) 0%, rgba(200,190,255,0.22) 28%, rgba(160,140,245,0.08) 55%, transparent 78%)",
+            "radial-gradient(circle at 50% 50%, rgba(230,235,255,0.26) 0%, rgba(200,190,255,0.14) 28%, rgba(160,140,245,0.05) 55%, transparent 78%)",
           transform: "translate3d(0,0,0)",
           willChange: "transform",
         }}
@@ -57,7 +57,7 @@ export function CosmicBackground() {
         className="absolute top-[2%] right-[3%] w-[6vw] h-[6vw] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(240,240,255,0.55) 0%, rgba(210,210,255,0.18) 45%, transparent 80%)",
+            "radial-gradient(circle, rgba(240,240,255,0.36) 0%, rgba(210,210,255,0.11) 45%, transparent 80%)",
         }}
       />
 
@@ -67,8 +67,8 @@ export function CosmicBackground() {
         style={{
           transform: "rotate(28deg) translateX(20%) translate3d(0,0,0)",
           background:
-            "linear-gradient(180deg, rgba(200,220,255,0.12) 0%, rgba(160,180,255,0.04) 35%, transparent 70%)",
-          maskImage: "linear-gradient(180deg, black 0%, rgba(0,0,0,0.4) 40%, transparent 80%)",
+            "linear-gradient(180deg, rgba(200,220,255,0.07) 0%, rgba(160,180,255,0.025) 35%, transparent 70%)",
+          maskImage: "linear-gradient(180deg, black 0%, rgba(0,0,0,0.3) 40%, transparent 80%)",
         }}
       />
 
@@ -77,7 +77,7 @@ export function CosmicBackground() {
         className="absolute -top-[20%] -left-[15%] w-[55vw] h-[55vw] rounded-full pointer-events-none"
         style={{
           background:
-            "radial-gradient(circle, rgba(80,120,220,0.08) 0%, rgba(60,90,180,0.03) 45%, transparent 72%)",
+            "radial-gradient(circle, rgba(80,120,220,0.05) 0%, rgba(60,90,180,0.02) 45%, transparent 72%)",
         }}
       />
 
@@ -87,7 +87,7 @@ export function CosmicBackground() {
         style={{
           y: poolY,
           background:
-            "radial-gradient(ellipse at 72% 50%, rgba(170,160,250,0.12) 0%, rgba(100,120,220,0.04) 45%, transparent 75%)",
+            "radial-gradient(ellipse at 72% 50%, rgba(170,160,250,0.08) 0%, rgba(100,120,220,0.025) 45%, transparent 75%)",
           transform: "translate3d(0,0,0)",
           willChange: "transform",
         }}

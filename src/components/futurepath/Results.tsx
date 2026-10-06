@@ -287,7 +287,7 @@ export function Results({
             <h2 className="text-6xl md:text-8xl font-semibold tracking-tight leading-[0.95] cursor-default hover:text-white transition-colors duration-300">
               {top.career.name}
             </h2>
-            <p className="mt-6 max-w-2xl text-xl text-muted-foreground leading-relaxed hover:text-foreground/90 transition-colors duration-300 cursor-default">
+            <p className="mt-6 max-w-2xl text-xl text-muted-foreground leading-relaxed hover:text-foreground transition-colors duration-300 cursor-default">
               {top.career.description}
             </p>
           </Reveal>
@@ -319,13 +319,13 @@ export function Results({
                 Why this fits you
               </div>
             </div>
-            <p className="mt-4 text-foreground/85 leading-relaxed">{displayRationale}</p>
+            <p className="mt-4 text-foreground leading-relaxed">{displayRationale}</p>
             {dynamicMarket?.aiVerdict && (
               <div className="mt-4 pt-4 border-t hairline">
                 <div className="text-[10px] uppercase font-semibold text-accent/90 tracking-wider mb-1.5 flex items-center gap-1.5">
                   <span>✦</span> Live 2026 Market Verdict
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed italic">
+                <p className="text-sm text-foreground leading-relaxed italic">
                   "{dynamicMarket.aiVerdict}"
                 </p>
               </div>
@@ -361,10 +361,10 @@ export function Results({
                     </h3>
                     <span className="text-sm font-semibold text-accent">{score}%</span>
                   </div>
-                  <p className="mt-3 text-sm text-muted-foreground line-clamp-2 group-hover:text-foreground/90 transition-colors duration-200">
+                  <p className="mt-3 text-sm text-muted-foreground line-clamp-2 group-hover:text-foreground transition-colors duration-200">
                     {dynamicInfo?.rationale || career.description}
                   </p>
-                  <div className="mt-4 flex items-center justify-between text-xs text-foreground/60 border-t hairline pt-3">
+                  <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground border-t hairline pt-3">
                     <span>{career.category}</span>
                     <span className="text-accent font-medium">
                       {dynamicInfo?.salaryMid
@@ -552,7 +552,7 @@ export function Results({
                         </div>
                       </div>
                     </div>
-                    <div className="text-[11px] text-muted-foreground/80 leading-relaxed italic">
+                    <div className="text-[11px] text-muted-foreground leading-relaxed italic">
                       {dynamicMarket.salary.sourceContext}
                     </div>
                   </div>
@@ -599,7 +599,7 @@ export function Results({
                                 <span className="font-semibold text-foreground shrink-0">
                                   {tool.name}
                                 </span>
-                                <span className="text-muted-foreground/60 text-[10px] shrink-0 font-mono uppercase">
+                                <span className="text-tertiary text-[10px] shrink-0 font-mono uppercase">
                                   [{tool.category}]
                                 </span>
                                 <span className="text-muted-foreground leading-tight line-clamp-1">
@@ -615,7 +615,7 @@ export function Results({
 
                 {/* Personalized Action Sprint Brief */}
                 {dynamicMarket?.personalizedSprintBrief && (
-                  <div className="surface-2 hairline border border-primary/30 rounded-xl p-3.5 bg-gradient-to-br from-primary/10 via-transparent to-transparent space-y-2">
+                  <div className="surface-2 hairline border border-primary/20 rounded-xl p-3.5 bg-gradient-to-br from-primary/[0.06] via-transparent to-transparent space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] uppercase font-mono tracking-wider text-primary font-semibold">
                         AI-Synthesized Project Sprint
@@ -630,7 +630,7 @@ export function Results({
                     <p className="text-[11px] text-muted-foreground leading-relaxed">
                       {dynamicMarket.personalizedSprintBrief.whyThisUserNeedsIt}
                     </p>
-                    <div className="text-[11px] text-foreground/90 pt-1">
+                    <div className="text-[11px] text-foreground pt-1">
                       <span className="text-accent font-medium">Next Action Step: </span>
                       {dynamicMarket.personalizedSprintBrief.firstActionableStep}
                     </div>
@@ -722,14 +722,14 @@ export function Results({
                   </div>
                   <div className="mt-1.5 text-sm text-muted-foreground">{p.desc}</div>
                   {p.reason && (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground/80 font-mono">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-mono">
                       <span>
-                        <strong className="font-sans text-foreground/90 font-medium">Why:</strong>{" "}
+                        <strong className="font-sans text-foreground font-medium">Why:</strong>{" "}
                         {p.reason}
                       </span>
                       {p.estimatedEffort && (
                         <span>
-                          <strong className="font-sans text-foreground/90 font-medium">
+                          <strong className="font-sans text-foreground font-medium">
                             Effort:
                           </strong>{" "}
                           {p.estimatedEffort}
@@ -919,7 +919,7 @@ function SkillBlock({
     <div>
       <div className="flex items-baseline justify-between">
         <span className="text-sm text-muted-foreground">{label}</span>
-        <span className="text-xs text-foreground/60">
+        <span className="text-xs text-muted-foreground">
           {percentage !== undefined ? `${Math.round(percentage)}% alignment · ` : ""}
           {items.length} {items.length === 1 ? "area" : "areas"}
         </span>
@@ -1105,7 +1105,7 @@ function Learning({
             <ul className="mt-5 space-y-4">
               {items.map((item) => (
                 <li key={item.id} className="text-sm leading-snug">
-                  <div className="font-medium text-foreground/95">{item.title}</div>
+                  <div className="font-medium text-foreground">{item.title}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                     <span
                       className={`px-1.5 py-0.5 rounded border text-[10px] uppercase font-mono ${
@@ -1118,17 +1118,17 @@ function Learning({
                     >
                       {item.difficulty}
                     </span>
-                    <span className="text-muted-foreground/70">• {item.estimatedTime}</span>
-                    <span className="text-muted-foreground/70">• {item.cost}</span>
+                    <span className="text-tertiary">• {item.estimatedTime}</span>
+                    <span className="text-tertiary">• {item.cost}</span>
                   </div>
-                  <div className="mt-1.5 text-xs text-muted-foreground/80 leading-relaxed italic">
+                  <div className="mt-1.5 text-xs text-muted-foreground leading-relaxed italic">
                     "{item.explanation}"
                   </div>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="mt-6 pt-3 border-t hairline text-[11px] text-muted-foreground/60 font-mono">
+          <div className="mt-6 pt-3 border-t hairline text-[11px] text-tertiary font-mono">
             Standard Curriculum • Verified
           </div>
         </div>
@@ -1219,7 +1219,7 @@ function Dashboard({
               </span>
             </div>
             {activities.length > 0 ? (
-              <ul className="space-y-2.5 text-xs text-foreground/85">
+              <ul className="space-y-2.5 text-xs text-muted-foreground">
                 {activities.slice(0, 3).map((act) => (
                   <li key={act.id} className="flex items-start gap-2">
                     <span className="text-accent mt-0.5">•</span>
@@ -1235,7 +1235,7 @@ function Dashboard({
                 ))}
               </ul>
             ) : (
-              <ul className="space-y-2.5 text-xs text-foreground/85">
+              <ul className="space-y-2.5 text-xs text-muted-foreground">
                 <li>• Assessment completed</li>
                 <li>• Personalized career roadmap generated for {top.career.name}</li>
                 <li>• Profile saved {user ? "to Supabase cloud" : "locally in browser"}</li>

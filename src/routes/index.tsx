@@ -285,7 +285,7 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
                 whileTap={{ scale: 0.96 }}
                 transition={{ type: "spring", stiffness: 450, damping: 22 }}
                 onClick={() => go("assessment")}
-                className="group relative rounded-full bg-white/10 hover:bg-white/20 text-foreground px-4 py-1.5 text-xs font-semibold border border-white/15 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(138,180,255,0.35)] cursor-pointer overflow-hidden"
+                className="group relative rounded-full bg-white/10 hover:bg-white/20 text-foreground px-4 py-1.5 text-xs font-semibold border border-white/15 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_14px_rgba(138,180,255,0.18)] cursor-pointer overflow-hidden"
               >
                 <span className="relative z-10 flex items-center gap-1">
                   Start Assessment{" "}

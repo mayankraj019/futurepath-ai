@@ -22,7 +22,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
     <motion.div
       whileHover={{ scale: 1.05, y: -1 }}
       transition={{ type: "spring", stiffness: 400, damping: 20 }}
-      className="inline-flex items-center gap-2 rounded-full hairline border px-3 py-1 text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground hover:border-accent/50 hover:shadow-[0_0_18px_rgba(138,180,255,0.25)] transition-all cursor-default select-none backdrop-blur-md"
+      className="inline-flex items-center gap-2 rounded-full hairline border px-3 py-1 text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground hover:border-accent/40 hover:shadow-[0_0_12px_rgba(138,180,255,0.15)] transition-all cursor-default select-none backdrop-blur-md"
     >
       <span className="size-1.5 rounded-full bg-accent animate-pulse" />
       {children}
@@ -82,8 +82,8 @@ export function Chip({
       transition={{ type: "spring", stiffness: 450, damping: 22 }}
       className={`px-4 py-2 rounded-full text-sm border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer inline-flex items-center gap-2 ${
         active
-          ? "bg-accent text-accent-foreground border-accent shadow-[0_0_20px_rgba(138,180,255,0.45)]"
-          : "surface text-foreground/80 hairline hover:text-foreground hover:border-foreground/40 hover:bg-white/10 hover:shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
+          ? "bg-accent text-accent-foreground border-accent shadow-[0_0_14px_rgba(138,180,255,0.22)] font-semibold"
+          : "surface text-muted-foreground hairline hover:text-foreground hover:border-foreground/30 hover:bg-white/10 hover:shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
       }`}
     >
       <span>{children}</span>
@@ -117,10 +117,10 @@ export function Button({
     "group relative inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden cursor-pointer";
   const styles = {
     primary:
-      "bg-foreground text-background shadow-lg shadow-white/10 hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] hover:bg-white active:bg-white/90",
-    ghost: "text-foreground/80 hover:text-foreground hover:bg-white/5",
+      "bg-foreground text-background shadow-lg shadow-white/10 hover:shadow-[0_0_20px_rgba(255,255,255,0.22)] hover:bg-white active:bg-white/90",
+    ghost: "text-muted-foreground hover:text-foreground hover:bg-white/5",
     outline:
-      "border hairline text-foreground hover:border-accent/60 hover:shadow-[0_0_24px_rgba(138,180,255,0.3)] hover:bg-white/5",
+      "border hairline text-foreground hover:border-accent/40 hover:shadow-[0_0_14px_rgba(138,180,255,0.16)] hover:bg-white/5",
   }[variant];
 
   return (

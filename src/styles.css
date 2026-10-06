@@ -21,6 +21,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-tertiary: var(--tertiary);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -38,24 +39,30 @@
 :root {
   --radius: 0.75rem;
   --background: oklch(0.04 0 0);
-  --foreground: oklch(0.985 0 0);
+  /* 3-Tier Accessible Text Hierarchy */
+  --text-primary: #F5F5F5;
+  --text-secondary: #A8A8B3;
+  --text-tertiary: #777783;
+
+  --foreground: var(--text-primary);
   --surface: oklch(1 0 0 / 3%);
   --surface-2: oklch(1 0 0 / 6%);
   --hairline: oklch(1 0 0 / 6%);
   --card: oklch(0.09 0 0);
-  --card-foreground: oklch(0.985 0 0);
+  --card-foreground: var(--text-primary);
   --popover: oklch(0.09 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --popover-foreground: var(--text-primary);
   --primary: oklch(0.78 0.09 250);
   --primary-foreground: oklch(0.1 0 0);
   --secondary: oklch(0.18 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
+  --secondary-foreground: var(--text-primary);
   --muted: oklch(0.15 0 0);
-  --muted-foreground: oklch(0.65 0 0);
+  --muted-foreground: var(--text-secondary);
+  --tertiary: var(--text-tertiary);
   --accent: oklch(0.78 0.09 250);
   --accent-foreground: oklch(0.1 0 0);
   --destructive: oklch(0.6 0.22 27);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive-foreground: var(--text-primary);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.78 0.09 250);
@@ -63,7 +70,14 @@
 
 .dark {
   --background: oklch(0.04 0 0);
-  --foreground: oklch(0.985 0 0);
+  --text-primary: #F5F5F5;
+  --text-secondary: #A8A8B3;
+  --text-tertiary: #777783;
+  --foreground: var(--text-primary);
+  --muted-foreground: var(--text-secondary);
+  --tertiary: var(--text-tertiary);
+  --card-foreground: var(--text-primary);
+  --popover-foreground: var(--text-primary);
 }
 
 @layer base {
@@ -81,7 +95,7 @@
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background: oklch(0.78 0.09 250 / 0.35);
+    background: oklch(0.78 0.09 250 / 0.22);
     color: white;
   }
   h1,
@@ -104,13 +118,13 @@
 }
 @utility surface {
   background-color: var(--color-surface);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 @utility surface-2 {
   background-color: var(--color-surface-2);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 @utility gradient-text {
@@ -122,26 +136,26 @@
 
 @utility glow-ring {
   box-shadow:
-    0 0 0 1px oklch(1 0 0 / 0.06),
-    0 30px 80px -20px oklch(0.78 0.09 250 / 0.35);
+    0 0 0 1px oklch(1 0 0 / 0.05),
+    0 30px 80px -20px oklch(0.78 0.09 250 / 0.22);
 }
 
 @utility hover-text-glow {
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   &:hover {
-    color: oklch(0.985 0 0);
-    text-shadow: 0 0 28px oklch(0.78 0.09 250 / 0.45);
+    color: var(--text-primary);
+    text-shadow: 0 0 20px oklch(0.78 0.09 250 / 0.25);
   }
 }
 
 @utility interactive-card {
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   &:hover {
-    transform: translateY(-5px);
-    border-color: oklch(0.78 0.09 250 / 0.45);
+    transform: translateY(-3px);
+    border-color: oklch(0.78 0.09 250 / 0.28);
     box-shadow:
-      0 20px 40px -15px rgba(0, 0, 0, 0.7),
-      0 0 30px -10px oklch(0.78 0.09 250 / 0.3);
+      0 16px 36px -12px rgba(0, 0, 0, 0.75),
+      0 0 20px -8px oklch(0.78 0.09 250 / 0.16);
   }
 }
 

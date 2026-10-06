@@ -228,14 +228,14 @@ export function Assessment({
             <Eyebrow>
               Step {step + 1} of {STEPS.length}
             </Eyebrow>
-            <h2 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight hover:text-white transition-colors duration-300 cursor-default">
+            <h2 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight text-foreground hover:text-white transition-colors duration-300 cursor-default">
               {STEPS[step]}
             </h2>
 
             {/* Progress bar */}
             <div className="mt-8 h-1 w-full bg-white/10 rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-accent shadow-[0_0_12px_rgba(138,180,255,0.7)]"
+                className="h-full bg-accent shadow-[0_0_6px_rgba(138,180,255,0.30)]"
                 initial={false}
                 animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
@@ -422,7 +422,7 @@ export function Assessment({
                     setAttempted(false);
                     setStep(0);
                   }}
-                  className="ml-auto text-xs text-muted-foreground/60 hover:text-foreground transition underline underline-offset-4 cursor-pointer"
+                  className="ml-auto text-xs text-muted-foreground hover:text-foreground transition underline underline-offset-4 cursor-pointer"
                 >
                   Clear Form
                 </button>
@@ -430,7 +430,7 @@ export function Assessment({
 
               {missingHint && (
                 <p
-                  className={`mt-3 text-xs transition-colors duration-200 ${attempted ? "text-amber-400 font-medium animate-pulse" : "text-muted-foreground/70"}`}
+                  className={`mt-3 text-xs transition-colors duration-200 ${attempted ? "text-amber-400 font-medium animate-pulse" : "text-muted-foreground"}`}
                 >
                   💡 {missingHint}
                 </p>
@@ -455,6 +455,9 @@ export function Assessment({
           color: var(--color-foreground);
           font-size: 15px;
           transition: border-color .2s, background .2s;
+        }
+        .input::placeholder {
+          color: var(--text-tertiary);
         }
         .input:focus { outline: none; border-color: var(--color-accent); background: var(--color-surface); }
       `}</style>
@@ -483,7 +486,7 @@ export function Assessment({
                 ✕
               </button>
 
-              <div className="w-14 h-14 mx-auto rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-2xl mb-4 shadow-[0_0_25px_rgba(138,180,255,0.25)]">
+              <div className="w-14 h-14 mx-auto rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-2xl mb-4 shadow-[0_0_15px_rgba(138,180,255,0.12)]">
                 🔒
               </div>
 
@@ -524,7 +527,7 @@ export function Assessment({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3">
+      <span className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3 font-medium">
         {label}
       </span>
       {children}
@@ -581,11 +584,11 @@ const LiveProfile = memo(function LiveProfile({
 }) {
   return (
     <aside className="sticky top-8 self-start surface-2 hairline border rounded-2xl p-6 interactive-card hover:border-accent/40 backdrop-blur-xl cursor-default">
-      <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Live profile</div>
+      <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-medium">Live profile</div>
       <div className="mt-4">
         <div className="flex items-baseline justify-between">
           <span className="text-sm text-muted-foreground">Completeness</span>
-          <span className="font-display text-2xl">{completeness}%</span>
+          <span className="font-display text-2xl text-foreground font-semibold">{completeness}%</span>
         </div>
         <div className="mt-2 h-1 bg-white/10 rounded-full overflow-hidden">
           <motion.div
@@ -603,7 +606,7 @@ const LiveProfile = memo(function LiveProfile({
       {profile.stream && (
         <div className="mt-6 text-sm">
           <span className="text-muted-foreground">Stream · </span>
-          <span className="text-foreground">{profile.stream}</span>
+          <span className="text-foreground font-medium">{profile.stream}</span>
         </div>
       )}
     </aside>
@@ -615,10 +618,10 @@ function Stat({ label, count, sample }: { label: string; count: number; sample: 
     <div className="mt-6">
       <div className="flex items-baseline justify-between">
         <span className="text-sm text-muted-foreground">{label}</span>
-        <span className="font-display text-lg">{count}</span>
+        <span className="font-display text-lg text-foreground font-semibold">{count}</span>
       </div>
       {sample.length > 0 && (
-        <div className="mt-2 text-xs text-foreground/60 truncate">
+        <div className="mt-2 text-xs text-muted-foreground truncate">
           {sample.slice(0, 3).join(" · ")}
           {sample.length > 3 && ` +${sample.length - 3}`}
         </div>

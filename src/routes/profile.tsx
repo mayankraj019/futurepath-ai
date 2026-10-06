@@ -282,7 +282,7 @@ function ProfilePage() {
       case "PROFILE_UPDATED":
         return { label: "Profile", color: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30" };
       default:
-        return { label: "Activity", color: "bg-slate-500/15 text-slate-300 border-slate-500/30" };
+        return { label: "Activity", color: "bg-white/10 text-muted-foreground border-white/15" };
     }
   };
 
@@ -308,7 +308,7 @@ function ProfilePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#07090e] text-[#f1f5f9] selection:bg-accent/30 selection:text-white pb-24 font-sans antialiased">
+    <main className="min-h-screen bg-[#07090e] text-foreground selection:bg-accent/30 selection:text-white pb-24 font-sans antialiased">
       {/* Executive Sticky Navigation */}
       <header className="sticky top-0 inset-x-0 z-50 bg-[#07090e]/85 backdrop-blur-xl border-b border-white/[0.08] py-3.5 shadow-2xl shadow-black/50">
         <div className="container-x flex items-center justify-between">
@@ -316,21 +316,21 @@ function ProfilePage() {
             <Link to="/" className="hover:opacity-90 transition flex items-center" title="Go to FuturePath Home">
               <Logo size={28} withWordmark />
             </Link>
-            <span className="hidden sm:inline text-[11px] uppercase tracking-widest text-slate-400 font-medium border-l border-white/10 pl-4">
-              Executive Profile
+            <span className="hidden sm:inline text-[11px] uppercase tracking-widest text-muted-foreground font-medium border-l border-white/10 pl-4">
+              Career Profile
             </span>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 text-xs font-medium">
             <Link
               to="/app"
-              className="text-slate-300 hover:text-white transition px-3 py-1.5 rounded-full hover:bg-white/5 border border-transparent hover:border-white/10"
+              className="text-muted-foreground hover:text-foreground transition px-3 py-1.5 rounded-full hover:bg-white/5 border border-transparent hover:border-white/10"
             >
               Workspace
             </Link>
             <Link
               to="/"
-              className="text-slate-300 hover:text-white transition px-3 py-1.5 rounded-full hover:bg-white/5 border border-transparent hover:border-white/10"
+              className="text-muted-foreground hover:text-foreground transition px-3 py-1.5 rounded-full hover:bg-white/5 border border-transparent hover:border-white/10"
             >
               Explorer
             </Link>
@@ -346,7 +346,7 @@ function ProfilePage() {
         {/* ========================================================================= */}
         <div className="relative rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#111622]/90 to-[#0b0e17]/90 backdrop-blur-xl p-6 sm:p-8 shadow-2xl overflow-hidden">
           {/* Subtle Ambient Sheen */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-accent/[0.06] rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             {/* Identity Info */}
@@ -423,19 +423,19 @@ function ProfilePage() {
                       </button>
                       <button
                         onClick={() => setIsEditingName(false)}
-                        className="text-xs text-slate-400 hover:text-white px-1.5"
+                        className="text-xs text-muted-foreground hover:text-foreground px-1.5"
                       >
                         Cancel
                       </button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
                         {userDisplayName}
                       </h1>
                       <button
                         onClick={() => setIsEditingName(true)}
-                        className="text-slate-400 hover:text-accent transition p-1 cursor-pointer text-sm"
+                        className="text-muted-foreground hover:text-accent transition p-1 cursor-pointer text-sm"
                         title="Edit Full Name"
                       >
                         ✎
@@ -446,14 +446,14 @@ function ProfilePage() {
                 </div>
 
                 {/* Subtitle & details */}
-                <div className="mt-1 flex items-center gap-3 flex-wrap text-xs text-slate-400">
-                  <span className="text-slate-200 font-medium">
+                <div className="mt-1 flex items-center gap-3 flex-wrap text-xs text-muted-foreground">
+                  <span className="text-foreground font-medium">
                     {profile.stream || "General / Technology"} · {formatEducation(profile.education)}
                   </span>
-                  <span className="text-slate-600">•</span>
+                  <span className="text-tertiary">•</span>
                   <span>📍 {profile.location || "India"}</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="font-mono text-slate-400">{userEmail}</span>
+                  <span className="text-tertiary">•</span>
+                  <span className="font-mono text-muted-foreground">{userEmail}</span>
                 </div>
               </div>
             </div>
@@ -464,7 +464,7 @@ function ProfilePage() {
                 <button
                   type="button"
                   onClick={handleRemovePhoto}
-                  className="px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-red-400 hover:bg-white/5 border border-transparent hover:border-red-500/20 transition cursor-pointer"
+                  className="px-3 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:text-red-400 hover:bg-white/5 border border-transparent hover:border-red-500/20 transition cursor-pointer"
                   title="Remove custom photo"
                 >
                   Remove Photo
@@ -473,10 +473,10 @@ function ProfilePage() {
 
               <button
                 onClick={handleOpenEditProfile}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-foreground border border-white/15 transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
               >
                 <span>Edit Profile</span>
-                <span className="text-slate-400 text-[10px]">✎</span>
+                <span className="text-muted-foreground text-[10px]">✎</span>
               </button>
 
               <Link to="/app">
@@ -497,10 +497,10 @@ function ProfilePage() {
             <div className="rounded-2xl border border-white/[0.08] bg-[#0c101a]/90 backdrop-blur-xl p-6 shadow-xl">
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                 <div>
-                  <h2 className="text-base font-bold text-white tracking-tight">
+                  <h2 className="text-base font-bold text-foreground tracking-tight">
                     Profile Information
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     Personal and academic career parameters.
                   </p>
                 </div>
@@ -515,28 +515,28 @@ function ProfilePage() {
               {/* Specification Definition Rows */}
               <div className="divide-y divide-white/[0.06] text-xs">
                 <div className="py-3 flex items-center justify-between gap-4">
-                  <span className="text-slate-400">Full Name</span>
-                  <span className="text-white font-medium text-right truncate">{userDisplayName}</span>
+                  <span className="text-muted-foreground">Full Name</span>
+                  <span className="text-foreground font-medium text-right truncate">{userDisplayName}</span>
                 </div>
                 <div className="py-3 flex items-center justify-between gap-4">
-                  <span className="text-slate-400">Account Email</span>
-                  <span className="text-white font-medium font-mono text-[11px] text-right truncate">{userEmail}</span>
+                  <span className="text-muted-foreground">Account Email</span>
+                  <span className="text-foreground font-medium font-mono text-[11px] text-right truncate">{userEmail}</span>
                 </div>
                 <div className="py-3 flex items-center justify-between gap-4">
-                  <span className="text-slate-400">Highest Education</span>
-                  <span className="text-white font-medium text-right">{formatEducation(profile.education)}</span>
+                  <span className="text-muted-foreground">Highest Education</span>
+                  <span className="text-foreground font-medium text-right">{formatEducation(profile.education)}</span>
                 </div>
                 <div className="py-3 flex items-center justify-between gap-4">
-                  <span className="text-slate-400">Academic Stream</span>
-                  <span className="text-white font-medium text-right">{profile.stream || "General / Technology"}</span>
+                  <span className="text-muted-foreground">Academic Stream</span>
+                  <span className="text-foreground font-medium text-right">{profile.stream || "General / Technology"}</span>
                 </div>
                 <div className="py-3 flex items-center justify-between gap-4">
-                  <span className="text-slate-400">Target Country</span>
-                  <span className="text-white font-medium text-right">{profile.location || "India"}</span>
+                  <span className="text-muted-foreground">Target Country</span>
+                  <span className="text-foreground font-medium text-right">{profile.location || "India"}</span>
                 </div>
                 <div className="py-3 flex items-center justify-between gap-4">
-                  <span className="text-slate-400">Work Style</span>
-                  <span className="text-white font-medium text-right">{profile.workPref || "Flexible / Hybrid"}</span>
+                  <span className="text-muted-foreground">Work Style</span>
+                  <span className="text-foreground font-medium text-right">{profile.workPref || "Flexible / Hybrid"}</span>
                 </div>
               </div>
 
@@ -545,14 +545,14 @@ function ProfilePage() {
                 <div className="pt-4 border-t border-white/[0.06] space-y-3">
                   {profile.interests && profile.interests.length > 0 && (
                     <div>
-                      <span className="text-[10.5px] uppercase tracking-wider font-semibold text-slate-400 block mb-1.5">
+                      <span className="text-[10.5px] uppercase tracking-wider font-semibold text-muted-foreground block mb-1.5">
                         Domain Interests
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {profile.interests.map((interest) => (
                           <span
                             key={interest}
-                            className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-slate-300 font-medium"
+                            className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-foreground font-medium"
                           >
                             {interest}
                           </span>
@@ -563,7 +563,7 @@ function ProfilePage() {
 
                   {profile.traits && profile.traits.length > 0 && (
                     <div>
-                      <span className="text-[10.5px] uppercase tracking-wider font-semibold text-slate-400 block mb-1.5">
+                      <span className="text-[10.5px] uppercase tracking-wider font-semibold text-muted-foreground block mb-1.5">
                         Strengths & Traits
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -582,7 +582,7 @@ function ProfilePage() {
               )}
 
               {/* Helper tip */}
-              <div className="mt-5 rounded-xl bg-white/[0.02] border border-white/[0.06] p-3 text-[11px] text-slate-400 leading-relaxed flex items-start gap-2">
+              <div className="mt-5 rounded-xl bg-white/[0.02] border border-white/[0.06] p-3 text-[11px] text-muted-foreground leading-relaxed flex items-start gap-2">
                 <span className="text-accent shrink-0">💡</span>
                 <span>
                   Recommendations dynamically recalculate when you update these parameters in the workspace or profile settings.
@@ -596,16 +596,16 @@ function ProfilePage() {
             <div className="rounded-2xl border border-white/[0.08] bg-[#0c101a]/90 backdrop-blur-xl p-6 shadow-xl">
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                 <div>
-                  <h2 className="text-base font-bold text-white tracking-tight">
+                  <h2 className="text-base font-bold text-foreground tracking-tight">
                     Activity & Audit History
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     Chronological audit log persisted to Supabase database.
                   </p>
                 </div>
                 <button
                   onClick={loadActivities}
-                  className="text-xs text-slate-400 hover:text-white transition flex items-center gap-1 cursor-pointer font-medium"
+                  className="text-xs text-muted-foreground hover:text-foreground transition flex items-center gap-1 cursor-pointer font-medium"
                   title="Refresh activity logs"
                 >
                   <span>↻</span> Refresh
@@ -613,15 +613,15 @@ function ProfilePage() {
               </div>
 
               {/* Filter Tabs */}
-              <div className="mt-4 flex items-center gap-1.5 border-b border-white/[0.06] pb-3 text-[11px] font-medium text-slate-400 overflow-x-auto">
+              <div className="mt-4 flex items-center gap-1.5 border-b border-white/[0.06] pb-3 text-[11px] font-medium text-muted-foreground overflow-x-auto">
                 {(["ALL", "ASSESSMENT", "MILESTONES", "SYSTEM"] as const).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActivityFilter(tab)}
                     className={`px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap ${
                       activityFilter === tab
-                        ? "bg-white/10 text-white font-semibold"
-                        : "hover:text-slate-200 hover:bg-white/5"
+                        ? "bg-white/10 text-foreground font-semibold"
+                        : "hover:text-foreground hover:bg-white/5"
                     }`}
                   >
                     {tab === "ALL" ? "All Events" : tab === "ASSESSMENT" ? "Assessments" : tab === "MILESTONES" ? "Milestones" : "System"}
@@ -634,13 +634,13 @@ function ProfilePage() {
                 {loadingActivities ? (
                   <div className="py-12 flex flex-col items-center justify-center space-y-2">
                     <div className="w-5 h-5 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-                    <span className="text-xs text-slate-400">Synchronizing activity logs...</span>
+                    <span className="text-xs text-muted-foreground">Synchronizing activity logs...</span>
                   </div>
                 ) : filteredActivities.length === 0 ? (
                   <div className="py-10 text-center border border-dashed border-white/10 rounded-xl p-4">
                     <span className="text-xl block mb-1.5 opacity-60">📋</span>
-                    <div className="text-xs font-semibold text-slate-300">No matching activity records</div>
-                    <p className="text-[11px] text-slate-500 mt-1 max-w-xs mx-auto">
+                    <div className="text-xs font-semibold text-foreground">No matching activity records</div>
+                    <p className="text-[11px] text-muted-foreground mt-1 max-w-xs mx-auto">
                       Events will appear automatically as you interact with assessments, roadmaps, and reports.
                     </p>
                   </div>
@@ -651,24 +651,24 @@ function ProfilePage() {
                       return (
                         <div key={act.id} className="relative group">
                           {/* Timeline Node Bullet */}
-                          <div className="absolute -left-5 top-1.5 w-3.5 h-3.5 rounded-full bg-[#0c101a] border-2 border-slate-400 group-hover:border-accent transition-colors" />
+                          <div className="absolute -left-5 top-1.5 w-3.5 h-3.5 rounded-full bg-[#0c101a] border-2 border-muted-foreground/60 group-hover:border-accent transition-colors" />
 
                           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 hover:border-white/15 transition-all">
                             <div className="flex items-center justify-between gap-2 mb-1">
                               <span className={`text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${badge.color}`}>
                                 {badge.label}
                               </span>
-                              <span className="text-[10px] font-mono text-slate-500">
+                              <span className="text-[10px] font-mono text-tertiary">
                                 {getRelativeTime(act.created_at)}
                               </span>
                             </div>
 
-                            <h4 className="text-xs font-bold text-white mt-1">
+                            <h4 className="text-xs font-bold text-foreground mt-1">
                               {act.title}
                             </h4>
 
                             {act.description && (
-                              <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                              <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
                                 {act.description}
                               </p>
                             )}
@@ -698,16 +698,16 @@ function ProfilePage() {
             >
               <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
                 <div>
-                  <h3 className="text-lg font-extrabold text-white">
+                  <h3 className="text-lg font-extrabold text-foreground">
                     Edit Candidate Profile
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     Updates will sync to Supabase and recalibrate your recommendations.
                   </p>
                 </div>
                 <button
                   onClick={() => setIsEditingProfile(false)}
-                  className="text-slate-400 hover:text-white p-1 text-base cursor-pointer"
+                  className="text-muted-foreground hover:text-foreground p-1 text-base cursor-pointer"
                 >
                   ✕
                 </button>
@@ -716,14 +716,14 @@ function ProfilePage() {
               <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
                 {/* Full Name */}
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Full Name</label>
+                  <label className="block text-foreground font-semibold mb-1">Full Name</label>
                   <input
                     type="text"
                     value={editProfileForm.name}
                     onChange={(e) =>
                       setEditProfileForm({ ...editProfileForm, name: e.target.value })
                     }
-                    className="w-full bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="w-full bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
                     placeholder="Enter candidate full name"
                   />
                 </div>
@@ -731,13 +731,13 @@ function ProfilePage() {
                 {/* Education Level */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Education Level</label>
+                    <label className="block text-foreground font-semibold mb-1">Education Level</label>
                     <select
                       value={editProfileForm.education}
                       onChange={(e) =>
                         setEditProfileForm({ ...editProfileForm, education: e.target.value })
                       }
-                      className="w-full bg-[#141925] border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-accent"
+                      className="w-full bg-[#141925] border border-white/15 rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
                     >
                       <option value="">Select Level</option>
                       {EDU_LEVELS.map((edu) => (
@@ -750,13 +750,13 @@ function ProfilePage() {
 
                   {/* Academic Stream */}
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Academic Stream</label>
+                    <label className="block text-foreground font-semibold mb-1">Academic Stream</label>
                     <select
                       value={editProfileForm.stream}
                       onChange={(e) =>
                         setEditProfileForm({ ...editProfileForm, stream: e.target.value })
                       }
-                      className="w-full bg-[#141925] border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-accent"
+                      className="w-full bg-[#141925] border border-white/15 rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
                     >
                       <option value="">Select Stream</option>
                       {STREAMS.map((str) => (
@@ -771,13 +771,13 @@ function ProfilePage() {
                 {/* Target Geography & Work Preference */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Target Country</label>
+                    <label className="block text-foreground font-semibold mb-1">Target Country</label>
                     <select
                       value={editProfileForm.location || "India"}
                       onChange={(e) =>
                         setEditProfileForm({ ...editProfileForm, location: e.target.value })
                       }
-                      className="w-full bg-[#141925] border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-accent"
+                      className="w-full bg-[#141925] border border-white/15 rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
                     >
                       {POPULAR_COUNTRIES.map((country) => (
                         <option key={country} value={country}>
@@ -788,13 +788,13 @@ function ProfilePage() {
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Work Preference</label>
+                    <label className="block text-foreground font-semibold mb-1">Work Preference</label>
                     <select
                       value={editProfileForm.workPref}
                       onChange={(e) =>
                         setEditProfileForm({ ...editProfileForm, workPref: e.target.value })
                       }
-                      className="w-full bg-[#141925] border border-white/15 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-accent"
+                      className="w-full bg-[#141925] border border-white/15 rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
                     >
                       <option value="">Select Work Style</option>
                       {WORK_PREFS.map((pref) => (

@@ -15,10 +15,10 @@ export function Hero({ onStart, onExplore }: { onStart: () => void; onExplore: (
     >
       {/* Backdrop */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(138,180,255,0.14),transparent_65%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(138,180,255,0.09),transparent_65%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(0,0,0,0.6))]" />
         <div
-          className="absolute inset-0 opacity-[0.12]"
+          className="absolute inset-0 opacity-[0.10]"
           style={{
             backgroundImage:
               "linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)",
@@ -40,7 +40,7 @@ export function Hero({ onStart, onExplore }: { onStart: () => void; onExplore: (
           className="text-balance text-5xl sm:text-7xl md:text-8xl lg:text-[92px] font-semibold leading-[1.04] tracking-tight group cursor-default select-none max-w-5xl"
         >
           <span>The future that's</span>{" "}
-          <span className="gradient-text transition-all duration-500 group-hover:brightness-125 group-hover:drop-shadow-[0_0_35px_rgba(138,180,255,0.4)] block sm:inline">
+          <span className="gradient-text transition-all duration-500 group-hover:brightness-110 group-hover:drop-shadow-[0_0_24px_rgba(138,180,255,0.25)] block sm:inline">
             right for you.
           </span>
         </motion.h1>
@@ -50,7 +50,7 @@ export function Hero({ onStart, onExplore }: { onStart: () => void; onExplore: (
           initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 max-w-2xl text-lg sm:text-xl text-muted-foreground leading-relaxed hover:text-foreground/90 transition-colors duration-300 cursor-default text-balance"
+          className="mt-6 max-w-2xl text-lg sm:text-xl text-muted-foreground leading-relaxed hover:text-foreground transition-colors duration-300 cursor-default text-balance"
         >
           Find career paths, real-world market projections, and personalized growth plans tailored
           to your unique strengths, interests, and ambitions.
