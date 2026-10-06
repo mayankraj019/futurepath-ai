@@ -22,6 +22,7 @@ import {
 } from "@/lib/futurepath/data";
 import { Logo } from "@/components/futurepath/Logo";
 import { Button } from "@/components/futurepath/primitives";
+import { ProfileDropdown } from "@/components/futurepath/ProfileDropdown";
 
 const DEFAULT_MILESTONES: boolean[] = [false, false, false, false, false, false];
 
@@ -334,22 +335,7 @@ function ProfilePage() {
               Explorer
             </Link>
 
-            {authenticated ? (
-              <Button
-                variant="outline"
-                onClick={async () => {
-                  await signOut();
-                  navigate({ to: "/" });
-                }}
-                className="px-3 py-1 text-xs shrink-0"
-              >
-                Sign out
-              </Button>
-            ) : (
-              <Link to="/login" search={{ redirect: "/profile" }}>
-                <Button className="px-3.5 py-1 text-xs shrink-0">Sign In</Button>
-              </Link>
-            )}
+            <ProfileDropdown />
           </div>
         </div>
       </header>

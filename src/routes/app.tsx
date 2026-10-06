@@ -13,6 +13,7 @@ import { Assessment } from "@/components/futurepath/Assessment";
 import { Results } from "@/components/futurepath/Results";
 import { Logo } from "@/components/futurepath/Logo";
 import { Button, Eyebrow } from "@/components/futurepath/primitives";
+import { ProfileDropdown } from "@/components/futurepath/ProfileDropdown";
 
 const DEFAULT_MILESTONES: boolean[] = [false, false, false, false, false, false];
 
@@ -224,41 +225,18 @@ function AuthenticatedApp() {
 
           <div className="flex items-center gap-3 sm:gap-4 text-sm">
             <Link
-              to="/profile"
+              to="/"
               className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:text-foreground text-muted-foreground transition"
             >
-              Profile & History
+              Explorer
             </Link>
-
-            {/* User Profile Pill - Stable position and shrink-resistant */}
-            <Link
-              to="/profile"
-              title="Go to Profile & Activities"
-              className="flex items-center gap-2 shrink-0 select-none hover:opacity-80 transition cursor-pointer"
-            >
-              <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-foreground uppercase shrink-0 overflow-hidden">
-                {avatarUrl ? (
-                  <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-                ) : (
-                  displayName[0]
-                )}
-              </div>
-              <span className="hidden md:inline text-xs text-muted-foreground font-medium truncate max-w-[180px]">
-                {displayName}
-              </span>
-            </Link>
-
-            <Button
-              variant="outline"
-              onClick={async () => {
+            <ProfileDropdown
+              onSignOut={async () => {
                 clearAllLocalCareerData();
                 await signOut();
                 navigate({ to: "/" });
               }}
-              className="px-3 py-1 text-xs shrink-0"
-            >
-              Sign out
-            </Button>
+            />
           </div>
         </div>
       </header>

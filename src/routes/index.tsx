@@ -6,6 +6,7 @@ import { Logo } from "@/components/futurepath/Logo";
 import { Storytelling } from "@/components/futurepath/Storytelling";
 import { Assessment } from "@/components/futurepath/Assessment";
 import { Results } from "@/components/futurepath/Results";
+import { ProfileDropdown } from "@/components/futurepath/ProfileDropdown";
 import { EMPTY_PROFILE, rankCareers, type Profile } from "@/lib/futurepath/data";
 import { useLocalStorage, clearAllLocalCareerData } from "@/lib/futurepath/storage";
 import { useAuth } from "@/lib/supabase/AuthContext";
@@ -275,44 +276,10 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
               >
                 Workspace
               </Link>
-              <Link
-                to="/profile"
-                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10"
-              >
-                Profile
-              </Link>
-              <button
-                onClick={() => (onSignOut ? onSignOut() : signOut())}
-                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs"
-              >
-                Sign out
-              </button>
-              <Link
-                to="/profile"
-                title={`Profile: ${user?.email || ""}`}
-                className="w-7 h-7 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-semibold text-primary uppercase select-none hover:scale-105 transition-transform overflow-hidden"
-              >
-                {avatarUrl ? (
-                  <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-                ) : (
-                  displayName[0]
-                )}
-              </Link>
+              <ProfileDropdown onSignOut={onSignOut} />
             </div>
           ) : (
-            <div className="flex items-center gap-4 pl-2 border-l border-white/15">
-              <Link
-                to="/profile"
-                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold text-muted-foreground"
-              >
-                Profile
-              </Link>
-              <Link
-                to="/login"
-                className="hover:text-foreground hover:scale-105 transition-all duration-200 cursor-pointer text-xs font-semibold"
-              >
-                Sign In
-              </Link>
+            <div className="flex items-center gap-3 pl-2 border-l border-white/15">
               <motion.button
                 whileHover={{ scale: 1.05, y: -1 }}
                 whileTap={{ scale: 0.96 }}
@@ -327,6 +294,7 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
                   </span>
                 </span>
               </motion.button>
+              <ProfileDropdown onSignOut={onSignOut} />
             </div>
           )}
         </nav>
@@ -396,9 +364,17 @@ function Nav({ onSignOut }: { onSignOut?: () => Promise<void> | void }) {
               </button>
             </>
           ) : (
-            <Link to="/login" className="block w-full text-left py-2 text-foreground font-medium">
-              Sign In
-            </Link>
+            <>
+              <Link to="/signup" className="block w-full text-left py-2 text-primary font-bold">
+                Sign Up / Create Account
+              </Link>
+              <Link to="/login" className="block w-full text-left py-2 text-foreground font-medium">
+                Sign In
+              </Link>
+              <Link to="/profile" className="block w-full text-left py-2 text-muted-foreground font-medium">
+                Candidate Profile
+              </Link>
+            </>
           )}
 
           <button
