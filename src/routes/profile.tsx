@@ -341,18 +341,6 @@ function ProfilePage() {
                     </div>
                   )}
 
-                  {/* Cloud status pill */}
-                  {authenticated ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Cloud Synchronized
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                      Local Session
-                    </span>
-                  )}
                 </div>
 
                 {/* Subtitle & details */}
