@@ -24,7 +24,7 @@ export default defineConfig({
     tanstackStart({
       server: {
         entry: "server",
-        preset: process.env.VERCEL ? "vercel" : undefined,
+        preset: "vercel",
       },
       importProtection: {
         behavior: "error",
