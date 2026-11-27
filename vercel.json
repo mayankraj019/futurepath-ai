@@ -3,16 +3,7 @@
   "installCommand": "npm install",
   "outputDirectory": "dist/client",
   "framework": null,
-  "functions": {
-    "api/server.js": {
-      "runtime": "nodejs22.x"
-    }
-  },
   "rewrites": [
-    {
-      "source": "/assets/(.*)",
-      "destination": "/assets/$1"
-    },
     {
       "source": "/(.*)",
       "destination": "/api/server"
