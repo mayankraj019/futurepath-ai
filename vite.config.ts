@@ -22,7 +22,10 @@ export default defineConfig({
     tailwindcss(),
     tsConfigPaths({ projects: ["./tsconfig.json"] }),
     tanstackStart({
-      server: { entry: "server" },
+      server: {
+        entry: "server",
+        preset: process.env.VERCEL ? "vercel" : undefined,
+      },
       importProtection: {
         behavior: "error",
         client: {
