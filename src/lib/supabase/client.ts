@@ -1,10 +1,18 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 
-// Environment variable resolution safe across Vite, Node.js (tsx), and SSR
-function getEnvVar(name: string): string {
-  if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env[name]) {
-    return import.meta.env[name] as string;
+// Environment variable resolution safe across Vite, Node.js (tsx), and SSR.
+// Uses static import.meta.env.<KEY> accesses so Vite never serializes the entire env object.
+function getEnvVar(name: "VITE_SUPABASE_URL" | "VITE_SUPABASE_ANON_KEY"): string {
+  if (name === "VITE_SUPABASE_URL" && typeof import.meta !== "undefined" && import.meta.env?.VITE_SUPABASE_URL) {
+    return import.meta.env.VITE_SUPABASE_URL as string;
+  }
+  if (
+    name === "VITE_SUPABASE_ANON_KEY" &&
+    typeof import.meta !== "undefined" &&
+    import.meta.env?.VITE_SUPABASE_ANON_KEY
+  ) {
+    return import.meta.env.VITE_SUPABASE_ANON_KEY as string;
   }
   if (typeof process !== "undefined" && process.env && process.env[name]) {
     return process.env[name] as string;
