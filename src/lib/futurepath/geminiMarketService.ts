@@ -63,12 +63,10 @@ export interface DynamicMarketIntelligence {
 const memoryCache = new Map<string, { data: DynamicMarketIntelligence; expiresAt: number }>();
 const recsCache = new Map<string, { data: DynamicRecommendation[]; expiresAt: number }>();
 
-function getEnvVar(key: string): string {
+// Server-side environment variable resolution (never read secret keys from import.meta.env)
+function getServerEnvVar(key: string): string {
   if (typeof process !== "undefined" && process.env && process.env[key]) {
     return process.env[key] as string;
-  }
-  if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env[key]) {
-    return import.meta.env[key] as string;
   }
   return "";
 }
@@ -355,7 +353,7 @@ export async function fetchLiveMarketIntelligence(
     return cached.data;
   }
 
-  const apiKey = getEnvVar("GEMINI_API_KEY") || getEnvVar("VITE_GEMINI_API_KEY");
+  const apiKey = getServerEnvVar("GEMINI_API_KEY");
 
   // If no Gemini API key configured, use our local calibrated model
   if (!apiKey) {
@@ -618,7 +616,7 @@ export async function fetchDynamicRecommendations(
     return cached.data;
   }
 
-  const apiKey = getEnvVar("GEMINI_API_KEY") || getEnvVar("VITE_GEMINI_API_KEY");
+  const apiKey = getServerEnvVar("GEMINI_API_KEY");
 
   // Fallback function using deterministic engine
   const getFallback = (): DynamicRecommendation[] => {
